@@ -31,6 +31,8 @@ function parseScript(src){
     const last=S[S.length-1];
     if(type==='more'||(type!=='story'&&last&&last.type===type)){ last.text+=' '+p.text; last.raw+=' '+p.raw; } else S.push({type,text:p.text,raw:p.raw});
     if(type!=='more')phase=type; });
+  // a last question to Lucy is its own part: she wakes up and answers it. "(Lucy barks)" is a direction, not something to read
+  const L=S[S.length-1]; if(L){ L.text=L.text.replace(/\s*[([]?\s*(?:lucy|she)\s+barks?[^.!?)\]]*[.!)\]]*\s*$/i,'').trim(); const m=L.text.match(/(?:^|[.!?]\s+)([^.!?]*\bLucy\b[^.!?]*\?)$/i); if(m){ const rest=L.text.slice(0,L.text.length-m[1].length).trim(); if(rest)L.text=rest; else S.pop(); S.push({type:'lucy',text:m[1],raw:m[1],typed:1}); } else if(!L.text)S.pop(); }
   S.forEach(s=>{ s.head=s.type==='story'?headOf(s.raw,s.text):''; s.mood=s.type==='story'?moodOf(s.text):'news'; delete s.raw; });
   return out; }
 

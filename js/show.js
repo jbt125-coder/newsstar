@@ -12,6 +12,7 @@ const CAM={ // u: seconds into the shot, d: how long it is, s: which side. Each 
   close:(u,d,s)=>[v3(s*0.22,1.74,3.2-u*0.05),v3(0,1.42,0),36],
   low:(u,d,s)=>[v3(s*1.3,1.05,4.0),v3(0,1.62,0),40],
   side:(u,d,s)=>[v3(s*(2.5-u*0.09),1.75,3.4),v3(s*0.12,1.45,0),38],
+  lucy:(u,d,s)=>[v3(0.42,1.95,5.0-0.35*ease(u/d)),v3(0.3,1.62,0),40],
   gag:(u,d,s)=>[v3(0,2.05,6.1),v3(0,1.95,0),42]};
 const IDLE={k:'wide',t:0,end:1e9,sd:1};
 let poseT=0;
@@ -21,6 +22,7 @@ function stage3D(t,dt,idle){ const S=SET, ep=S.ep, P=S.P, g=idle?null:TL.segs.fi
   // the pictures
   const rv=!idle&&TL.reveals.filter(v=>v.t<=t&&t<v.end&&g&&v.s===g.i).pop()||null, prev=rv&&TL.reveals.filter(v=>v.end<=rv.t+0.01&&v.s===rv.s).pop(), ride=rv&&['cables','holo','flip'].includes(rv.m);
   let base=null, top=null, q=1; if(rv){ base=prev?prev.pic:null; if(ride)base='plain'; else { top=rv.pic; q=rv.m==='screen'?ease((t-rv.t)/0.45):(t-rv.t>rv.len-0.4?1:0); } }
+  if(sh.k==='lucy')base='plain';
   setMap(S.scr[0],picTex(base)); S.scr[1].visible=!!top&&q>0.001; if(S.scr[1].visible){ setMap(S.scr[1],picTex(top)); const f=S.scr[1]; f.scale.x=q; f.position.x=-(1-q)*SW/2*rv.sd; }
   const mv=(G,on)=>{ G.visible=!!on; if(on)setMap(G.userData.p,picTex(rv.pic)); }; mv(S.cab,ride&&rv.m==='cables'); mv(S.card,ride&&rv.m==='flip'); mv(S.holo,ride&&rv.m==='holo');
   if(ride){ const a=t-rv.t, z=rv.end-t, out=z<0.35&&TL.reveals.some(v=>v.t===rv.end)?1-ease(z/0.35):0; if(rv.m==='cables'){ S.cab.position.set(0,2.86+3.2*(1-back(a/0.7))+out*3,0.25); S.cab.rotation.z=Math.sin(a*3)*0.09*Math.exp(-a*0.9)+Math.sin(a*1.1)*0.008; }
@@ -30,20 +32,29 @@ function stage3D(t,dt,idle){ const S=SET, ep=S.ep, P=S.P, g=idle?null:TL.segs.fi
   const m=g&&g.type==='story'?g.mood:'news', bk=g?ease((t-g.t0)/0.5):0, bad=m==='bad'?bk:0; S.amb.color.setRGB(1-0.38*bad,1-0.22*bad,1); S.amb.intensity=0.62-0.12*bad; S.key.intensity=0.62-0.22*bad;
   for(const b of S.root.userData.blink)b.material.color.setHSL((b.userData.blink*0.13+Math.floor(t*2+b.userData.blink)*0.21)%1,0.6,0.7); S.root.userData.pulse.forEach((b,i)=>b.scale.y=0.92+0.08*Math.sin(t*2+i));
   S.conf.visible=m==='good'&&t-g.t0<3.6; if(S.conf.visible){ const a=t-g.t0, M=new THREE.Matrix4(), E=new THREE.Euler(), Q=new THREE.Quaternion(), one=v3(1,1,1), pv=v3(0,0,0); S.cf.forEach((c,i)=>{ E.set(a*c[4],a*c[5],0); Q.setFromEuler(E); pv.set(c[0]+Math.sin(a*2+c[4])*0.12,5.2+c[1]-a*c[3]*2,c[2]); M.compose(pv,Q,one); S.conf.setMatrixAt(i,M); }); S.conf.instanceMatrix.needsUpdate=true; }
-  gagTick(t,idle); anchorTick(t,dt,idle,g,rv,W); renderer.render(scene,camera); }
+  gagTick(t,idle); lucyTick(t,idle); anchorTick(t,dt,idle,g,rv,W); renderer.render(scene,camera); }
 function wordAt(t){ if(!TL)return null; let a=0,b=TL.words.length-1,o=null; while(a<=b){ const m=(a+b)>>1; if(TL.words[m].t0<=t){ o=TL.words[m]; a=m+1; } else b=m-1; } return o; }
 function gagTick(t,idle){ const G=SET.gag, K=!idle&&TL.gag; if(!K||t<K.t||t>=K.end){ G.visible=false; return; } G.visible=true; const a=t-K.t, d=K.end-K.t, f=a/d;
   if(K.k==='lucy'){ G.scale.setScalar(0.72); G.position.set(-2.3+4.6*f,0.955,0.6); G.rotation.y=-Math.PI/2; G.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(a*11+(i===0||i===3?0:Math.PI))*0.55); G.userData.tail.rotation.y=Math.sin(a*14)*0.6; G.userData.head.rotation.y=f>0.35&&f<0.7?-1.1:0; } // she trots along the desk and looks at you
-  else if(K.k==='slime'){ const h=Math.abs(Math.sin(a*4.4)); G.position.set(2.6-3.6*Math.min(1,f*1.25),0.55+h*0.25,-1.05); G.scale.set(1.5+0.2*(1-h),1.5-0.25*(1-h),1.5); }
+  else if(K.k==='slime'){ const h=Math.abs(Math.sin(a*4.4)); G.position.set(-2.6+1.9*Math.min(1,f*1.25),0.55+h*0.25,-1.05); G.scale.set(1.5+0.2*(1-h),1.5-0.25*(1-h),1.5); }
   else if(K.k==='boom'){ const y=ease(a/0.6)*(1-ease((a-d+0.5)/0.5)); G.position.set(0.34,3.1-1.2*y+Math.sin(a*9)*0.02,0.28); G.rotation.z=Math.sin(a*2.3)*0.05+(a>1.4&&a<1.7?-0.12:0); }
   else if(K.k==='ufo'){ G.position.set(-2.6+5.2*f,2.45+Math.sin(a*3)*0.18,-1.2+Math.sin(f*Math.PI)*1.9); G.rotation.set(0,a*2,Math.sin(a*3)*0.12); G.userData.l.forEach((b,i)=>b.visible=(Math.floor(a*8)+i)%3>0); }
   else { const y=ease(a/0.35)*(1-ease((a-d+0.4)/0.4)); G.scale.setScalar(1.15); G.position.set(0.78,0.35+0.6*y+Math.abs(Math.sin(a*8))*0.04,0.36); G.rotation.y=Math.sin(a*5)>0?-0.9:0.5; } }
+// Lucy sleeps on her cushion through the news. At "What do you think, Lucy?" she wakes up, hops onto the desk and barks
+const lucyAwake=t=>TL&&TL.bark!=null&&t>=TL.segs[TL.segs.length-1].t0+0.15;
+function lucyTick(t,idle){ const S=SET, L=S.lucy; if(!L)return; const D=L.userData, up=!idle&&lucyAwake(t), K=!idle&&TL.gag; L.visible=!(K&&K.k==='lucy'&&t>=K.t&&t<K.end);
+  S.bed.userData.z.forEach((z,i)=>{ const q=(t*0.4+i/3)%1; z.visible=L.visible&&!up; z.position.set(0.02-q*0.18+Math.sin(q*6+i)*0.05,1.62+q*0.75,0.25); z.scale.setScalar(0.1+q*0.17); z.material.opacity=q<0.8?1:(1-q)*5; });
+  D.eyes.forEach(e=>e.scale.y=up?1:0.2); if(!up){ const b=Math.sin(t*1.7); L.position.set(1.14,0.86,-1.0); L.rotation.set(0,Math.PI/2,0); L.scale.set(0.8,0.8+b*0.018,0.8); D.legs.forEach((l,i)=>{ l.scale.y=0.45; l.rotation.x=i<2?1.2:-1.2; }); D.head.position.set(0,0.52,-0.4); D.head.rotation.set(-0.12,1.0,0.12+b*0.01); D.tail.rotation.set(0.9,0.5,0); D.jaw.rotation.x=0; D.tongue.visible=false; return; } // (curled up, facing you)
+  const a=t-TL.segs[TL.segs.length-1].t0-0.15, h=ease((a-0.35)/0.55), b=t-TL.bark, w=[0,0.3,0.95,1.25].map(x=>b-x).find(x=>x>=0&&x<0.2), bk=w!=null?Math.sin(w/0.2*Math.PI):0;
+  L.scale.setScalar(0.8); L.position.set(1.14-0.44*h,1.12-0.165*h+Math.sin(clamp(h,0,1)*Math.PI)*0.45+bk*0.07,-1.0+1.55*h); L.rotation.set(0,Math.PI/2+(0.5+Math.PI/2-0.15)*h-(1-h)*0,0); D.legs.forEach((l,i)=>{ l.scale.y=1; l.rotation.x=h>0.02&&h<0.98?(i<2?0.8:-0.8):0; });
+  D.head.position.set(0,0.72,-0.42); const ask=b<-0.05; D.head.rotation.set(bk*0.35,ask?0.55*h:0,ask?0.25*h:0); D.jaw.rotation.x=-bk*0.75; D.tongue.visible=b>-0.05; D.tail.rotation.set(0,Math.sin(t*16)*0.6,0); }
 const POSE={rest:[[0.75,0,0.1],[0.75,0,-0.1]],open:[[1.0,0,0.45],[1.0,0,-0.45]],left:[[1.35,0,0.35],[0.7,0,-0.1]],right:[[0.7,0,0.1],[1.35,0,-0.35]],both:[[1.6,0,0.3],[1.6,0,-0.3]],point:[[0.7,0,0.1],[2.65,0,-0.35]],pointL:[[2.65,0,0.35],[0.7,0,-0.1]],cheer:[[2.8,0,0.3],[2.8,0,-0.3]]};
 function anchorTick(t,dt,idle,g,rv,W){ const {R}=SET.who, talking=!idle&&W&&t<W.t1+0.02, k=Math.min(1,dt*9||1);
   let p='rest', face='', yaw=clamp(Math.atan2(camera.position.x,camera.position.z),-0.6,0.6)*0.9, pit=0, rol=0; const s=!idle&&TL.sents.filter(x=>x.t0<=t).pop();
   if(s&&t<s.t1)p=s.g; if(rv&&t-rv.t<1.3&&rv.m!=='full'){ p=rv.sd>0?'point':'pointL'; if(t-rv.t<0.8){ pit=0.32; } } if(g&&g.mood==='good'&&g.type==='story'&&t-g.t0<1.1)p='cheer';
   if(g&&g.mood==='bad'&&g.type==='story'){ yaw+=Math.sin(t*2.2)*0.1; pit-=0.06; if(p==='both'||p==='cheer')p='open'; } else if(talking)pit+=Math.sin(t*6.3)*0.035;
   if(g&&g.type==='outro'&&t>g.t1){ face='grin'; p='open'; } if(idle&&Math.sin(t*0.5)>0.6)face='grin';
+  if(g&&g.type==='lucy'&&TL.bark!=null){ const b=t-TL.bark; p=b<0?'open':'rest'; if(b<1.3){ yaw=0.85; pit=-0.12; } face=b>0.25?'grin':''; if(b>1.3)p='both'; } // he asks her, then turns back to you, smiling
   const K=!idle&&TL.gag; if(K&&t>K.t+0.5&&t<K.end){ const q=SET.gag.position; if(t<K.t+2.3){ yaw=clamp(Math.atan2(q.x,q.z<0?0.8:q.z+0.3),-1.2,1.2); pit=K.k==='boom'||K.k==='ufo'?0.3:0; face='shock'; } p='open'; }
   if(talking)rol=Math.sin(t*2.1)*0.04; const H=R.head.rotation; H.y+=(yaw-H.y)*k; H.x+=(pit-H.x)*k; H.z+=(rol-H.z)*k; SET.who.g.position.x=Math.sin(t*0.7)*0.02;
   const wob=talking?Math.sin(t*5.1)*0.08:0; [[R.armL,0],[R.armR,1]].forEach(([A,i])=>{ const q=POSE[p][i]; A.rotation.x+=(q[0]+wob*(i?1:-1)-A.rotation.x)*k; A.rotation.z+=(q[2]*-1-A.rotation.z)*k; });
@@ -66,8 +77,9 @@ function overlay(t){ const x=sx, k=stage.width/1080, S=SET, P=S.P, ep=S.ep; x.se
   if(g.type==='story'){ const d=t-g.t0; if(d<3.6)headPlate(x,g.head,1258,d<0.4?back(d/0.4):d>3.25?1-ease((d-3.25)/0.35):1,P,g.mood); }
   captions(x,t,P);
   if(g.type==='outro'){ const pill=(tx,y,t0,c,fc)=>{ if(t0==null||t<t0)return; const q=back((t-t0)/0.35)*(1+Math.sin((t-t0)*7)*0.025); x.save(); x.translate(500,y); x.scale(q,q); x.textAlign='center'; x.font='900 66px '+FONT; const w=x.measureText(tx).width+110; x.fillStyle='rgba(0,0,0,.4)'; x.fillRect(-w/2+8,-52,w,120); x.fillStyle=c; x.fillRect(-w/2,-60,w,120); x.fillStyle=fc; x.fillText(tx,0,4); x.restore(); }; pill('💬 COMMENT',740,TL.comment,'#ffffff','#101420'); pill('➕ FOLLOW',890,TL.follow,'#ff2d4d','#ffffff'); }
+  if(TL.bark!=null&&t>=TL.bark&&S.lucy){ const b=t-TL.bark, i=b>=0.95?1:0, q=b-i*0.95; if(q<0.85){ const v=v3(0,1.05,-0.3).applyMatrix4(S.lucy.matrixWorld).project(camera), z=back(q/0.18)*(q>0.7?1-ease((q-0.7)/0.15):1), X=clamp((v.x+1)*540,300,790), Y=(1-v.y)*960-90; if(z>0.02){ x.save(); x.translate(X,Y); x.rotate(i?0.07:-0.07); x.scale(z,z); x.font='900 104px '+FONT; x.textAlign='center'; const w=x.measureText('WOOF!').width/2+44; x.fillStyle='#fff'; x.strokeStyle='#101420'; x.lineWidth=10; x.beginPath(); x.moveTo(-w,-74); x.lineTo(w,-74); x.lineTo(w,70); x.lineTo(46,70); x.lineTo(8,122); x.lineTo(-14,70); x.lineTo(-w,70); x.closePath(); x.stroke(); x.fill(); x.fillStyle='#e8203a'; x.fillText('WOOF!',0,2); x.restore(); } } }
   // a wipe between the parts
-  for(const v of TL.segs){ if(!v||v.t0<=0)continue; const f=(t-v.t0+0.22)/0.46; if(f<=0||f>=1)continue; [[P.b,0],[P.a,0.09],['#ffffff',0.18]].forEach(([c,o])=>{ const X=-900+(f*1.2-o)*2500; x.fillStyle=c; x.beginPath(); x.moveTo(X,0); x.lineTo(X+520,0); x.lineTo(X+220,1920); x.lineTo(X-300,1920); x.fill(); }); }
+  for(const v of TL.segs){ if(!v||v.t0<=0||v.type==='lucy')continue; const f=(t-v.t0+0.22)/0.46; if(f<=0||f>=1)continue; [[P.b,0],[P.a,0.09],['#ffffff',0.18]].forEach(([c,o])=>{ const X=-900+(f*1.2-o)*2500; x.fillStyle=c; x.beginPath(); x.moveTo(X,0); x.lineTo(X+520,0); x.lineTo(X+220,1920); x.lineTo(X-300,1920); x.fill(); }); }
   if(t>TL.dur-0.35){ x.fillStyle='rgba(0,0,0,'+ease((t-TL.dur+0.35)/0.35)*0.9+')'; x.fillRect(0,0,1080,1920); } x.setTransform(1,0,0,1,0,0); }
 function picImg(pic){ if(pic.photo){ const p=SET.ep.photos.find(q=>q.id===pic.photo); return p&&p.img; } return null; }
 const bigs=new Map(); // full-screen pictures, made once

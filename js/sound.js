@@ -22,7 +22,7 @@ const SFX={
   holo:t=>{ osc('sine',500,1500,t,0.4,0.1,sfxG); osc('triangle',1000,2600,t+0.08,0.35,0.05,sfxG); },
   good:t=>[0,4,7,12].forEach((n,i)=>osc('triangle',mf(76+n),0,t+i*0.07,0.4,0.13,sfxG)),
   bad:t=>{ [0,3,6].forEach((n,i)=>osc('sawtooth',mf(45+n),mf(44+n),t,1.1,0.07,sfxG,0.05)); osc('sine',mf(33),mf(32),t,1.2,0.3,sfxG); },
-  bark:t=>{ for(const d of [0,0.24]){ osc('sawtooth',420,190,t+d,0.12,0.18,sfxG); nz(900,500,1,t+d,0.1,0.2,sfxG); } },
+  bark:t=>{ for(const d of [0,0.3]){ osc('sawtooth',340,130,t+d,0.17,0.26,sfxG); osc('square',210,95,t+d,0.15,0.12,sfxG); nz(1100,350,0.9,t+d,0.15,0.4,sfxG); } },
   squish:t=>{ for(let i=0;i<4;i++)osc('sine',160,360,t+i*0.7,0.16,0.18,sfxG); },
   bonk:t=>{ osc('square',220,120,t,0.12,0.1,sfxG); },
   ufo:t=>{ for(let i=0;i<8;i++)osc('sine',i%2?620:780,i%2?780:620,t+i*0.32,0.33,0.06,sfxG,0.05); },
