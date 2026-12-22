@@ -53,7 +53,7 @@ function buildAnchor(ep){ const g=new THREE.Group(); g.scale.setScalar(0.94); g.
   R.lids=[-1,1].map(s=>{ const b=put(R.head.userData.d,0.12,0.06,0.008,cm(shadeHex(L.skin,0.9)),s*0.115,0.2,-0.2345); b.visible=false; return b; }); return {g,R}; }
 
 // ---- the little surprises
-// Lucy, from her photo: white with a few random black spots, folded ears with black patches inside (the one on her left side is darker),
+// Lucy, from her photo: white with a few random black spots, ears with black patches (the one on her left side is darker),
 // freckles on her muzzle, a big black nose, dark brown eyes, and a gray-black patch where her tail starts. She faces -z
 const LUCY_T={}; function lucyTex(k,w,h,draw){ return LUCY_T[k]||(LUCY_T[k]=(()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'), px=(col,L)=>{ x.fillStyle=col; for(const [a,b,e,f] of L)x.fillRect(a,b,e||1,f||1); }; px('#f6f4ee',[[0,0,w,h]]); draw(px); const t=new THREE.CanvasTexture(c); t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; return new THREE.MeshLambertMaterial({map:t}); })()); }
 function mkLucy(){ const g=new THREE.Group(), W=cm('#f6f4ee'), K=cm('#17171b'), B='#1c1c20', M='#6e6e74', F='#c9c8c6';
@@ -62,8 +62,8 @@ function mkLucy(){ const g=new THREE.Group(), W=cm('#f6f4ee'), K=cm('#17171b'), 
   const h=new THREE.Group(); h.position.set(0,0.72,-0.42); g.add(h); const face=lucyTex('face',16,15,px=>{ px(F,[[8,1],[7,2]]); px('#8a7a74',[[3,4,3,1],[10,4,3,1]]); }); const hd=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.31,0.28),[W,W,W,W,W,face]); hd.position.y=0.05; h.add(hd);
   const mz=lucyTex('muz',10,8,px=>{ px(M,[[1,4],[8,5]]); px(B,[[8,3]]); px('#55555c',[[3,5,4,2]]); }), ms=lucyTex('muzs',8,8,px=>{ px(B,[[3,3]]); px(M,[[5,5]]); }); const mu=new THREE.Mesh(new THREE.BoxGeometry(0.19,0.14,0.15),[ms,ms,W,W,W,mz]); mu.position.set(0,-0.02,-0.2); h.add(mu); put(h,0.095,0.07,0.04,K,0,0.035,-0.28); // muzzle and nose
   g.userData.eyes=[]; for(const s of [-1,1]){ g.userData.eyes.push(put(h,0.05,0.055,0.012,cm('#24140d'),s*0.085,0.095,-0.143)); }
-  for(const s of [-1,1]){ const e=new THREE.Group(); e.position.set(s*0.165,0.2,-0.03); e.rotation.z=-s*0.22; h.add(e); put(e,0.13,0.07,0.17,W,s*0.05,0.02,0); // the ear folds over near the top
-    const m=s<0?lucyTex('earL',7,9,px=>{ px(B,[[1,0,4,4],[2,4,4,2],[4,6,2,2]]); px('#f6f4ee',[[2,5],[5,4]]); px(M,[[0,2],[5,2]]); }):lucyTex('earR',7,9,px=>{ px(B,[[3,2,2,4],[2,4]]); px(M,[[4,1],[5,5],[3,6]]); }); const f=put(e,0.13,0.2,0.05,m,s*0.075,-0.08,-0.075); f.rotation.x=0.12; put(e,0.05,0.18,0.12,m,s*0.115,-0.07,0); }
+  for(const s of [-1,1]){ const D='#2e2e34', m=s<0?lucyTex('earL',6,10,px=>{ px(D,[[0,1,6,9]]); px('#f6f4ee',[[0,8,2,2],[4,9,2,1],[1,5]]); }):lucyTex('earR',6,10,px=>{ px(D,[[0,1,6,8]]); px('#f6f4ee',[[3,7,3,2],[0,3,1,2],[4,4]]); }), ed=lucyTex(s<0?'edL':'edR',2,10,px=>px(D,s<0?[[0,1,2,8]]:[[0,1,2,6]]));
+    const e=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.28,0.15),[m,m,W,W,ed,ed]); e.position.set(s*0.212,0.05,-0.05); e.rotation.z=s*0.2; h.add(e); } // long flat ears hanging beside her head, the shape Blockstar's Lucy has
   const jw=new THREE.Group(); jw.position.set(0,-0.085,-0.13); h.add(jw); put(jw,0.15,0.04,0.13,cm('#5a5a60'),0,-0.02,-0.065); g.userData.tongue=put(jw,0.07,0.02,0.12,cm('#ff8a9a'),0,0.006,-0.085); g.userData.jaw=jw;
   const lt=k=>lucyTex('leg'+k,4,12,px=>{ px(F,[[1,3]]); if(k%2)px(M,[[k%3,6]]); }); g.userData.legs=[[-0.11,-0.26],[0.11,-0.26],[-0.11,0.26],[0.11,0.26]].map(([x,z],k)=>{ const p=new THREE.Group(); p.position.set(x,0.36,z); g.add(p); put(p,0.12,0.36,0.12,lt(k),0,-0.18,0); return p; });
   const t=new THREE.Group(); t.position.set(0,0.6,0.36); g.add(t); const tb=put(t,0.13,0.13,0.38,W,0,0.1,0.14); tb.rotation.x=-0.6; const tk=put(t,0.12,0.12,0.12,cm('#5a5a62'),0,0.03,0.02); tk.rotation.x=-0.6; g.userData.tail=t; g.userData.head=h; return g; }
