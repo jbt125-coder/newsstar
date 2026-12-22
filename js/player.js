@@ -2,11 +2,13 @@
 const Show={on:false,t:0,paused:false,rec:null,end:null};
 let clock0=0, srcs=[], fxI=0, mus={step:0,next:0}, ph=null, lastF=0, wake=null;
 function phoneVoices(){ if(!window.speechSynthesis)return []; const f=['Daniel','Samantha','Karen'], L=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)), k=v=>{ const i=f.findIndex(n=>v.name.indexOf(n)===0); return i<0?9:i; }; return L.sort((a,b)=>k(a)-k(b)||a.name.localeCompare(b.name)); } // the Climate Quest voices first
-function startAudio(from){ const T=AC.currentTime+0.1; clock0=T-from; for(const a of TL.audio){ const s=AC.createBufferSource(), len=a.len||a.buf.duration-a.from, skip=Math.max(0,from-a.at); if(skip>=len)continue; s.buffer=a.buf; s.connect(voxG); s.start(T+Math.max(0,a.at-from),a.from+skip,len-skip); srcs.push(s); }
+const warm=x=>{ if(x&&x.isTexture)renderer.initTexture(x); };
+let from0=0; function startAudio(from){ const T=AC.currentTime+0.1; clock0=T-from; from0=from; for(const a of TL.audio){ const s=AC.createBufferSource(), len=a.len||a.buf.duration-a.from, skip=Math.max(0,from-a.at); if(skip>=len)continue; s.buffer=a.buf; s.connect(voxG); s.start(T+Math.max(0,a.at-from),a.from+skip,len-skip); srcs.push(s); }
   fxI=TL.fx.findIndex(f=>f.t>=from-0.01); if(fxI<0)fxI=TL.fx.length; mus={step:0,next:T}; }
 function stopAudio(){ for(const s of srcs)try{ s.stop(); }catch(e){} srcs=[]; hushAll(); if(musG){ musG.gain.cancelScheduledValues(AC.currentTime); musG.gain.setValueAtTime(0,AC.currentTime); } if(window.speechSynthesis&&ph)speechSynthesis.cancel(); }
 async function showPlay(ep,o){ o=o||{}; if(ep.voice==='phone'&&window.speechSynthesis){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } // (iPhones only let speech start from a tap)
-  lastF=0; await audioInit(); lastF=0; Show.on=true; Show.paused=false; Show.t=0; Show.end=o.end||null; Show.ep=ep; bigClear(); TL.montage&&TL.montage.L.forEach(m=>{ const c=document.createElement('canvas').getContext('2d'); bigPic(c,m.pic,1,0); }); TL.reveals.forEach(v=>picTex(v.pic));
+  lastF=0; await audioInit(); lastF=0; Show.on=true; Show.paused=false; Show.t=0; Show.end=o.end||null; Show.ep=ep; bigClear(); TL.montage&&TL.montage.L.forEach(m=>{ const c=document.createElement('canvas').getContext('2d'); bigPic(c,m.pic,1,0); }); TL.reveals.forEach(v=>warm(picTex(v.pic))); warm(picTex(null)); warm(picTex('plain')); renderer.compile(scene,camera); pace={n:0,late:0,half:pace.half}; // everything is ready before the show starts, so nothing loads in the middle of a camera move
+ 
   ph=ep.voice==='phone'?{i:0,busy:false,done:-1}:null; try{ wake=navigator.wakeLock&&await navigator.wakeLock.request('screen'); }catch(e){} if(!Show.on)return;
   drawShow(0,0.016); if(o.rec)recStart(ep,o.rec); startAudio(0); lastF=performance.now(); }
 function showStop(done){ if(!Show.on)return; Show.on=false; stopAudio(); ph=null; try{ wake&&wake.release(); }catch(e){} wake=null; bigClear(); const e=Show.end; if(Show.rec&&!done){ Show.rec.dead=true; try{ Show.rec.mr.stop(); }catch(x){} Show.rec=null; } if(e)e(!!done); }
@@ -18,7 +20,12 @@ function phoneTick(dt){ const L=TL.sents, s=L[ph.i]; let t=Show.t+dt; if(s){ if(
       me.u=u; speechSynthesis.speak(u); }
     if(ph.busy){ const w=(performance.now()-ph.at)/1000, est=s.t1-s.t0; if(!ph.live&&w<1.2)t=Math.min(t,s.t0+0.05); else if(!ph.live&&w>est+1.4)ph.fin(); if(w>est*2.5+5)ph.fin(); t=Math.max(Show.t,Math.min(t,s.t1-0.02)); } }
   Show.t=t; }
-function showTick(now){ const dt=Math.min(0.1,(now-lastF)/1000); lastF=now; if(!Show.paused){ if(ph)phoneTick(dt); else Show.t=Math.max(0,AC.currentTime-clock0); }
+// The sound's clock moves in little jumps on phones, which made the camera stutter. So the picture runs on the screen's own steady
+// clock and leans gently toward the sound (a big gap, after a stall, is caught up at once)
+function smoothT(dt){ const a=AC.currentTime-clock0; if(a<from0)return Show.t; const e=a-Show.t-dt; return Math.abs(e)>0.12?a:Show.t+dt+e*Math.min(1,dt*2.5); }
+let pace={n:0,late:0,half:false}; // a phone that can't keep up with 60 pictures a second gets a steady 30 instead of an uneven mix
+function showTick(now){ const raw=now-lastF; if(pace.half&&raw<26)return; const dt=clamp(raw/1000,0,0.1); lastF=now; if(!pace.half&&!Show.paused){ if(raw>24)pace.late++; if(++pace.n>=60){ if(pace.late>9)pace.half=true; pace.n=pace.late=0; } }
+  if(!Show.paused){ if(ph)phoneTick(dt); else Show.t=smoothT(dt); }
   const t=Show.t, ep=Show.ep; if(!Show.paused){ while(fxI<TL.fx.length&&TL.fx[fxI].t<=t){ const f=TL.fx[fxI++]; if(t-f.t<0.4)try{ SFX[f.k](AC.currentTime+0.01); }catch(e){} }
     const w=wordAt(t), nw=w&&TL.words[w.i+1], talk=w&&(t<w.t1+0.25||(nw&&nw.t0-t<0.25)), g=TL.segs.filter(Boolean).filter(s=>s.t0<=t).pop(), v=ep.music?(ep.mvol/100):0, want=t>TL.dur-0.7?0:v*(talk?(ph?0.22:0.4):0.95)*(g&&g.mood==='bad'&&g.type==='story'?0.6:1); musG.gain.setTargetAtTime(want,AC.currentTime,talk?0.06:0.2);
     if(ep.music){ const M=ep.style.music, sp=60/M.bpm/4; if(mus.next<AC.currentTime-0.5)mus.next=AC.currentTime; while(mus.next<AC.currentTime+0.25){ musicBeat(M,mus.step++,mus.next,sp,!talk||(g&&t-g.t0<1.5)); mus.next+=sp; } } }

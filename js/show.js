@@ -18,7 +18,8 @@ const CAM={ // u: seconds into the shot, d: how long it is, s: which side. Each 
 const IDLE={k:'title',t:0,end:1e9,sd:1};
 let poseT=0;
 function stage3D(t,dt,idle){ const S=SET, ep=S.ep, P=S.P, g=idle?null:TL.segs.filter(Boolean).filter(x=>x.t0<=t).pop(), sh=(!idle&&at(TL.shots,t))||IDLE, W=idle?null:wordAt(t);
-  const u=t-sh.t, C=CAM[sh.k](idle?Math.sin(t*0.3)*2+2:u,sh.end-sh.t,sh.sd); let fov=C[2]; if(W&&W.big&&t-W.t0<0.5&&W.t0>=sh.t+0.3)fov*=1-0.07*Math.sin(Math.min(1,(t-W.t0)/0.5)*Math.PI);
+  const u=t-sh.t, C=CAM[sh.k](idle?Math.sin(t*0.3)*2+2:u,sh.end-sh.t,sh.sd); let fov=C[2]; { let z=0; if(!idle)for(const o of TL.words){ if(o.t0>=t)break; const q=(t-o.t0)/1.1; if(o.big&&q<1&&o.t0>=sh.t+0.3)z=Math.max(z,Math.pow(Math.sin(q*Math.PI),2)); } fov*=1-0.04*z; } // a gentle lean in on a big word, finished even when the next word starts
+ 
   camera.position.copy(C[0]); const j=0.012; camera.position.x+=Math.sin(t*1.3)*j; camera.position.y+=Math.sin(t*1.7+1)*j; camera.lookAt(C[1]); if(camera.fov!==fov){ camera.fov=fov; camera.updateProjectionMatrix(); }
   // the pictures
   const rv=!idle&&TL.reveals.filter(v=>v.t<=t&&t<v.end&&g&&v.s===g.i).pop()||null, prev=rv&&TL.reveals.filter(v=>v.end<=rv.t+0.01&&v.s===rv.s).pop(), ride=rv&&['cables','holo','flip'].includes(rv.m);

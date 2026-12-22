@@ -105,4 +105,4 @@ function buildSet(ep){ if(SET){ scene.remove(SET.root); killTree(SET.root); SET.
 // a texture for a picture: {photo:id} or {seg:index} (its headline graphic) or null (the logo)
 function picTex(k){ const S=SET; if(!k)return S.logo; if(k==='plain')return S.plain; if(k.photo){ const ph=S.ep.photos.find(p=>p.id===k.photo); if(ph&&ph.img){ let t=S.pt.get(ph.id); if(!t){ t=cvTex(1024,714,(x,w,h)=>drawPhoto(x,ph.img,w,h)); S.pt.set(ph.id,t); S.tex.push(t); } return t; } }
   const g=S.gfx[k.seg]; if(!g)return S.logo; if(!g.t){ g.t=cvTex(1024,714,(x,w,h)=>drawGraphic(x,w,h,S.P,g.s.head,g.s.mood)); S.tex.push(g.t); } return g.t; }
-function setMap(m,t){ if(m.material.map!==t){ m.material.map=t; m.material.needsUpdate=true; } }
+function setMap(m,t){ const o=m.material.map; if(o!==t){ m.material.map=t; if(!o!==!t)m.material.needsUpdate=true; } }
