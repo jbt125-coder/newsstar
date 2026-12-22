@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1020">
 <title>NewsStar</title>
-<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="stylesheet" href="css/app.css?v=9">
 </head>
 <body>
 <header><h1>📰 News<span>Star</span></h1><button id="bNew" class="small">New episode</button></header>
@@ -15,15 +15,11 @@
   <section id="sLook"><div id="stageBox"></div>
     <div class="row"><button id="bShuffle" class="gold">🎲 Shuffle the look</button><button id="bMore">⚙️ Options</button></div>
     <div id="opts" hidden>
-      <label>Show name<input id="iShow" maxlength="32" autocomplete="off"></label>
-      <label>Date on screen<input id="iDate" maxlength="28" autocomplete="off"></label>
       <div class="lab">Anchor's outfit</div><div class="seg" id="gOutfit"><button data-v="news">👔 News suit</button><button data-v="mine">🎮 My hero's own</button></div>
       <p class="hint" id="heroHint"></p>
       <div class="grid" id="heroGrid"></div>
       <div class="lab">Lucy naps on the set and barks at the end</div><div class="seg" id="gLucy"><button data-v="1">🐶 On</button><button data-v="0">Off</button></div>
       <div class="lab">One surprise in each episode</div><div class="seg" id="gGag"><button data-v="1">🎁 On</button><button data-v="0">Off</button></div>
-      <div class="lab">News music</div><div class="seg" id="gMusic"><button data-v="1">🎵 On</button><button data-v="0">Off</button></div>
-      <label>Music volume<input id="iVol" type="range" min="10" max="100"></label>
       <div class="lab">Video size</div><div class="seg" id="gQ"><button data-v="1080">✨ Sharp (1080p)</button><button data-v="720">🏃 Smooth (720p)</button></div>
     </div>
   </section>
@@ -36,14 +32,28 @@
   </section>
   <section><h2><b>3</b> Voice</h2>
     <div class="seg four" id="gVoice"><button data-v="mic">🎙️<i>My voice</i></button><button data-v="file">📁<i>Audio file</i></button><button data-v="phone">🗣️<i>iPhone voice</i></button><button data-v="none">⏱️<i>No voice</i></button></div><div id="voiceBox"></div>
+    <div class="lab">Speed</div><div class="seg" id="gSpeed"><button data-v="1">Normal</button><button data-v="1.5">1.5x</button><button data-v="2">2x</button></div><p class="hint">The voice, captions and pictures go faster, and the voice still sounds natural. The music never speeds up.</p>
+  </section>
+  <section><h2><b>4</b> Music</h2>
+    <div id="songList"></div><button id="bSong" class="wide">➕ Add songs from your phone</button><p class="hint">Songs from Suno and other apps work once they're saved in Files. They stay on this phone. Only use music you're allowed to post.</p>
+    <div id="songBox" hidden></div><div id="volBox"><label>Music volume<input id="iVol" type="range" min="10" max="100"></label></div>
+  </section>
+  <section><h2><b>5</b> Words on the set</h2>
+    <label>Show title<input id="iShow" maxlength="32" autocomplete="off"></label><p class="hint">Any box you leave empty below uses the show title.</p>
+    <label>Big screen<input id="iScreen" maxlength="40" autocomplete="off"></label>
+    <label>News desk<input id="iDesk" maxlength="32" autocomplete="off"></label>
+    <label>Corner label<input id="iCorner" maxlength="32" autocomplete="off"></label>
+    <label>Date<input id="iDate" maxlength="28" autocomplete="off"></label>
+    <label>Scrolling ticker<select id="sTick"><option value="heads">Headlines (default)</option><option value="story">Story summary</option><option value="rumors">Rumors</option><option value="mix">🎲 Random mix</option></select></label><p class="hint" id="tickHint"></p>
+    <div id="rumorBox" hidden><label>Rumors, one on each line<textarea id="iRumors" rows="4" maxlength="1500" placeholder="A new handheld may be shown in March&#10;Two studios are said to be teaming up"></textarea></label><p class="hint">Not read out loud. Each one gets a RUMOR label on screen.</p></div>
   </section>
 </main>
 <footer><button id="bPlay" class="blue">▶ Preview</button><button id="bRec" class="red">⏺ Make video</button></footer>
 <div id="full" hidden><div id="fullStage"></div><div id="ctl"><button id="cPause">⏸</button><input id="cSeek" type="range" min="0" max="1000" value="0"><button id="cShuf">🎲</button><button id="cX">✕</button></div><div id="recBadge" hidden></div><div id="count" hidden></div></div>
 <div id="modal" hidden><div id="mbox"></div></div><div id="toast"></div>
-<input id="fPhotos" type="file" accept="image/*" multiple hidden><input id="fAudio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.aac,.ogg" hidden>
-<script src="lib/three.min.js?v=8"></script>
-<script src="js/hero.js?v=8"></script><script src="js/script.js?v=8"></script><script src="js/bark.js?v=8"></script><script src="js/sound.js?v=8"></script><script src="js/looks.js?v=8"></script>
-<script src="js/set.js?v=8"></script><script src="js/timeline.js?v=8"></script><script src="js/show.js?v=8"></script><script src="js/player.js?v=8"></script><script src="js/app.js?v=8"></script>
+<input id="fPhotos" type="file" accept="image/*" multiple hidden><input id="fAudio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.aac,.ogg" hidden><input id="fSong" type="file" accept="audio/*,video/mp4,video/quicktime,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple hidden>
+<script src="lib/three.min.js?v=9"></script>
+<script src="js/hero.js?v=9"></script><script src="js/script.js?v=9"></script><script src="js/bark.js?v=9"></script><script src="js/sound.js?v=9"></script><script src="js/looks.js?v=9"></script><script src="js/music.js?v=9"></script>
+<script src="js/set.js?v=9"></script><script src="js/timeline.js?v=9"></script><script src="js/show.js?v=9"></script><script src="js/player.js?v=9"></script><script src="js/app.js?v=9"></script>
 </body>
 </html>
