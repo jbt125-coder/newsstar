@@ -12,9 +12,10 @@ const CAM={ // u: seconds into the shot, d: how long it is, s: which side. Each 
   close:(u,d,s)=>[v3(s*0.22,1.74,3.2-u*0.05),v3(0,1.42,0),36],
   low:(u,d,s)=>[v3(s*1.3,1.05,4.0),v3(0,1.62,0),40],
   side:(u,d,s)=>[v3(s*(2.5-u*0.09),1.75,3.4),v3(s*0.12,1.45,0),38],
+  title:(u,d,s)=>[v3(0.12*Math.sin(u*0.7),2.1,9.3-u*0.05),v3(0,1.98,0),42], // the picture at the top of the app
   lucy:(u,d,s)=>[v3(0.42,1.95,5.0-0.35*ease(u/d)),v3(0.3,1.62,0),40],
   gag:(u,d,s)=>[v3(0,2.05,6.1),v3(0,1.95,0),42]};
-const IDLE={k:'wide',t:0,end:1e9,sd:1};
+const IDLE={k:'title',t:0,end:1e9,sd:1};
 let poseT=0;
 function stage3D(t,dt,idle){ const S=SET, ep=S.ep, P=S.P, g=idle?null:TL.segs.filter(Boolean).filter(x=>x.t0<=t).pop(), sh=(!idle&&at(TL.shots,t))||IDLE, W=idle?null:wordAt(t);
   const u=t-sh.t, C=CAM[sh.k](idle?Math.sin(t*0.3)*2+2:u,sh.end-sh.t,sh.sd); let fov=C[2]; if(W&&W.big&&t-W.t0<0.5&&W.t0>=sh.t+0.3)fov*=1-0.07*Math.sin(Math.min(1,(t-W.t0)/0.5)*Math.PI);
@@ -43,6 +44,8 @@ function gagTick(t,idle){ const G=SET.gag, K=!idle&&TL.gag; if(!K||t<K.t||t>=K.e
 // Lucy sleeps on her cushion through the news. At "What do you think, Lucy?" she wakes up, hops onto the desk and barks
 const lucyAwake=t=>TL&&TL.bark!=null&&t>=TL.segs[TL.segs.length-1].t0+0.15;
 function lucyTick(t,idle){ const S=SET, L=S.lucy; if(!L)return; const D=L.userData, up=!idle&&lucyAwake(t), K=!idle&&TL.gag; L.visible=!(K&&K.k==='lucy'&&t>=K.t&&t<K.end);
+  S.bed.visible=!idle; if(idle){ const th=0.6; L.visible=true; L.rotation.order='YXZ'; L.scale.setScalar(1.05); L.position.set(1.3,-0.08,1.45); L.rotation.set(th,Math.PI+0.12,0); D.legs.forEach((l,i)=>{ l.scale.y=1; l.rotation.x=i<2?-th:0.97; }); // sitting next to the desk, looking at you
+    D.eyes.forEach(e=>e.scale.y=(t*0.27)%1>0.96?0.2:1); D.head.position.set(0,0.72,-0.42); D.head.rotation.set(-th,Math.sin(t*0.5)*0.25,Math.max(0,Math.sin(t*0.37))*0.18); D.jaw.rotation.x=-0.22; D.tongue.visible=true; D.tail.rotation.set(-0.5,Math.sin(t*9)*0.6,0); return; }
   S.bed.userData.z.forEach((z,i)=>{ const q=(t*0.4+i/3)%1; z.visible=L.visible&&!up; z.position.set(0.02-q*0.18+Math.sin(q*6+i)*0.05,1.62+q*0.75,0.25); z.scale.setScalar(0.1+q*0.17); z.material.opacity=q<0.8?1:(1-q)*5; });
   D.eyes.forEach(e=>e.scale.y=up?1:0.2); if(!up){ const b=Math.sin(t*1.7); L.position.set(1.14,0.86,-1.0); L.rotation.set(0,Math.PI/2,0); L.scale.set(0.8,0.8+b*0.018,0.8); D.legs.forEach((l,i)=>{ l.scale.y=0.45; l.rotation.x=i<2?1.2:-1.2; }); D.head.position.set(0,0.52,-0.4); D.head.rotation.set(-0.12,1.0,0.12+b*0.01); D.tail.rotation.set(0.9,0.5,0); D.jaw.rotation.x=0; D.tongue.visible=false; return; } // (curled up, facing you)
   const a=t-TL.segs[TL.segs.length-1].t0-0.15, h=ease((a-0.35)/0.55), b=t-TL.bark, w=[0,0.3,0.95,1.25].map(x=>b-x).find(x=>x>=0&&x<0.2), bk=w!=null?Math.sin(w/0.2*Math.PI):0;

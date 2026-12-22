@@ -20,6 +20,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Safari has no canvas `filter`, limits canvas memory (free big canvases, see `bigClear`), and only starts audio or speech from a tap.
 - Add a new surprise, backdrop or desk to its list in `looks.js` and its builder in `set.js` (a surprise also needs `gagTick` in `show.js` and a sound in `timeline.js`).
 - Lucy is modeled on the owner's real dog (`mkLucy`): mostly white, a few small random black spots, long flat hanging ears like Blockstar's Lucy (the owner prefers that shape) mostly black with a little white, so they show against her white head, freckled muzzle, dark patch at the tail. Don't make her a Dalmatian. Her bed is a plain gray cushion (the owner asked for no blanket and no toy). She (`ep.lucy`, on by default) naps on a cushion beside the anchor (`mkBed`, `lucyTick`); the floor in front of the desk is hidden by the ticker and the apps' buttons. The last part, type `lucy` ("What do you think, Lucy?"), is added by `syncLucy` unless the script ends with its own question to her (`typed`); `TL.bark` times her barks. With an audio file, the added line has its own recording.
+- The picture at the top of the app is the idle view (camera `title`): Lucy sits beside the desk, awake, and her bed is hidden.
 - All music and effects are made in code. No real logos or copied characters on the set.
 - Not built yet: video clips, two anchors, an in-app AI voice, a list of past episodes.
 
