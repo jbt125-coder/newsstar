@@ -1,0 +1,32 @@
+// Plays the show (the sound's own clock keeps the picture in step) and records it to a video file.
+const Show={on:false,t:0,paused:false,rec:null,end:null};
+let clock0=0, srcs=[], fxI=0, mus={step:0,next:0}, ph=null, lastF=0, wake=null;
+function phoneVoices(){ if(!window.speechSynthesis)return []; const f=['Daniel','Samantha','Karen'], L=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)), k=v=>{ const i=f.findIndex(n=>v.name.indexOf(n)===0); return i<0?9:i; }; return L.sort((a,b)=>k(a)-k(b)||a.name.localeCompare(b.name)); } // the Climate Quest voices first
+function startAudio(from){ const T=AC.currentTime+0.1; clock0=T-from; for(const a of TL.audio){ const s=AC.createBufferSource(), len=a.len||a.buf.duration-a.from, skip=Math.max(0,from-a.at); if(skip>=len)continue; s.buffer=a.buf; s.connect(voxG); s.start(T+Math.max(0,a.at-from),a.from+skip,len-skip); srcs.push(s); }
+  fxI=TL.fx.findIndex(f=>f.t>=from-0.01); if(fxI<0)fxI=TL.fx.length; mus={step:0,next:T}; }
+function stopAudio(){ for(const s of srcs)try{ s.stop(); }catch(e){} srcs=[]; hushAll(); if(musG){ musG.gain.cancelScheduledValues(AC.currentTime); musG.gain.setValueAtTime(0,AC.currentTime); } if(window.speechSynthesis&&ph)speechSynthesis.cancel(); }
+async function showPlay(ep,o){ o=o||{}; if(ep.voice==='phone'&&window.speechSynthesis){ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } // (iPhones only let speech start from a tap)
+  lastF=0; await audioInit(); lastF=0; Show.on=true; Show.paused=false; Show.t=0; Show.end=o.end||null; Show.ep=ep; bigClear(); TL.montage&&TL.montage.L.forEach(m=>{ const c=document.createElement('canvas').getContext('2d'); bigPic(c,m.pic,1,0); }); TL.reveals.forEach(v=>picTex(v.pic));
+  ph=ep.voice==='phone'?{i:0,busy:false,done:-1}:null; try{ wake=navigator.wakeLock&&await navigator.wakeLock.request('screen'); }catch(e){} if(!Show.on)return;
+  drawShow(0,0.016); if(o.rec)recStart(ep,o.rec); startAudio(0); lastF=performance.now(); }
+function showStop(done){ if(!Show.on)return; Show.on=false; stopAudio(); ph=null; try{ wake&&wake.release(); }catch(e){} wake=null; bigClear(); const e=Show.end; if(Show.rec&&!done){ Show.rec.dead=true; try{ Show.rec.mr.stop(); }catch(x){} Show.rec=null; } if(e)e(!!done); }
+function showPause(p){ if(!Show.on||Show.rec||Show.paused===p)return; if(p){ Show.paused=true; stopAudio(); } else { if(ph){ ph.busy=false; ph.i=TL.sents.findIndex(s=>s.t1>Show.t); if(ph.i<0)ph.i=TL.sents.length; else Show.t=Math.min(Show.t,TL.sents[ph.i].t0); } audioInit().then(()=>{ if(!Show.on)return; startAudio(Show.t); lastF=performance.now(); Show.paused=false; }); } }
+function showSeek(t){ if(!Show.on||Show.rec)return; stopAudio(); Show.t=clamp(t,0,TL.dur-0.1); if(ph){ ph.busy=false; ph.i=TL.sents.findIndex(s=>s.t1>Show.t); if(ph.i<0)ph.i=TL.sents.length; else Show.t=TL.sents[ph.i].t0; } if(!Show.paused)startAudio(Show.t); }
+// the iPhone's own voice can't be put on the sound clock, so the show waits for it at the end of each sentence
+function phoneTick(dt){ const L=TL.sents, s=L[ph.i]; let t=Show.t+dt; if(s){ if(!ph.busy&&t>=s.t0){ ph.busy=true; ph.at=performance.now(); ph.live=false; const me=ph, id=ph.i, W=TL.words.slice(s.a,s.b+1), text=W.map(o=>o.w).join(' '), u=new SpeechSynthesisUtterance(text), v=phoneVoices().find(q=>q.name===Show.ep.phoneVoice)||phoneVoices()[0]; if(v){ u.voice=v; u.lang=v.lang; } u.rate=clamp(0.98*(Show.ep.rate||1),0.6,1.6);
+      const fin=()=>{ if(ph!==me||me.i!==id||!me.busy)return; me.busy=false; me.i++; Show.t=Math.max(Show.t,s.t1); }; me.fin=fin; u.onstart=()=>me.live=true; u.onend=fin; u.onerror=()=>{ me.live=false; }; u.onboundary=e=>{ if(ph!==me||me.i!==id)return; me.live=true; let n=0,i=0; for(;i<W.length;i++){ n+=W[i].w.length+1; if(n>e.charIndex)break; } if(W[i]&&Math.abs(Show.t-W[i].t0)>0.12)Show.t+=(W[i].t0-Show.t)*0.6; };
+      me.u=u; speechSynthesis.speak(u); }
+    if(ph.busy){ const w=(performance.now()-ph.at)/1000, est=s.t1-s.t0; if(!ph.live&&w<1.2)t=Math.min(t,s.t0+0.05); else if(!ph.live&&w>est+1.4)ph.fin(); if(w>est*2.5+5)ph.fin(); t=Math.max(Show.t,Math.min(t,s.t1-0.02)); } }
+  Show.t=t; }
+function showTick(now){ const dt=Math.min(0.1,(now-lastF)/1000); lastF=now; if(!Show.paused){ if(ph)phoneTick(dt); else Show.t=Math.max(0,AC.currentTime-clock0); }
+  const t=Show.t, ep=Show.ep; if(!Show.paused){ while(fxI<TL.fx.length&&TL.fx[fxI].t<=t){ const f=TL.fx[fxI++]; if(t-f.t<0.4)try{ SFX[f.k](AC.currentTime+0.01); }catch(e){} }
+    const w=wordAt(t), nw=w&&TL.words[w.i+1], talk=w&&(t<w.t1+0.25||(nw&&nw.t0-t<0.25)), g=TL.segs.filter(Boolean).filter(s=>s.t0<=t).pop(), v=ep.music?(ep.mvol/100):0, want=t>TL.dur-0.7?0:v*(talk?(ph?0.22:0.4):0.95)*(g&&g.mood==='bad'&&g.type==='story'?0.6:1); musG.gain.setTargetAtTime(want,AC.currentTime,talk?0.06:0.2);
+    if(ep.music){ const M=ep.style.music, sp=60/M.bpm/4; if(mus.next<AC.currentTime-0.5)mus.next=AC.currentTime; while(mus.next<AC.currentTime+0.25){ musicBeat(M,mus.step++,mus.next,sp,!talk||(g&&t-g.t0<1.5)); mus.next+=sp; } } }
+  drawShow(Math.min(t,TL.dur),dt); if(Show.rec&&Show.rec.vt)Show.rec.vt.requestFrame(); if(t>=TL.dur&&!Show.paused){ if(Show.rec)recStop(); showStop(true); } }
+
+function canRecord(){ return !!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream); }
+function recStart(ep,done){ let st=stage.captureStream(0), vt=st.getVideoTracks()[0]; const R=Show.rec={chunks:[],done}; if(vt&&typeof vt.requestFrame==='function')R.vt=vt; else { st=stage.captureStream(30); vt=st.getVideoTracks()[0]; }
+  R.dest=AC.createMediaStreamDestination(); mix.connect(R.dest); const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'], type=types.find(t=>MediaRecorder.isTypeSupported(t));
+  const S=new MediaStream([vt,...R.dest.stream.getAudioTracks()]), big=stage.width>=1080; try{ R.mr=new MediaRecorder(S,{mimeType:type,videoBitsPerSecond:big?12e6:7e6,audioBitsPerSecond:192000}); }catch(e){ R.mr=new MediaRecorder(S); }
+  R.mr.ondataavailable=e=>{ if(e.data&&e.data.size)R.chunks.push(e.data); }; R.mr.onstop=()=>{ try{ mix.disconnect(R.dest); }catch(e){} vt.stop(); if(R.dead)return; const t=(R.mr.mimeType||type||'video/webm').split(';')[0]; R.done(new Blob(R.chunks,{type:t}),t.includes('mp4')?'mp4':'webm'); }; R.mr.start(1000); }
+function recStop(){ const R=Show.rec; Show.rec=null; setTimeout(()=>{ try{ R.mr.stop(); }catch(e){} },150); }

@@ -1,0 +1,26 @@
+# NewsStar
+
+A web app, made for iPhone Safari in portrait, that turns a pasted script plus photos into a 9:16 news Short. A separate app from Blockstar: don't read or change Blockstar for NewsStar work, unless the user asks to copy something over. No build step: plain scripts loaded in order by `index.html`, sharing globals.
+
+## Files
+- `js/hero.js`: the Blockstar character (makeRig, dressRig, setFace, setMouth), copied. The rig faces -z. `look` is read from localStorage `blockstar_look`, which works only when both apps share a web address.
+- `js/script.js`: `parseScript` (title, intro, stories, sign-off, headline and mood guesses), word timing estimates, and `voiceShape` / `alignWords`, which match the words to the pauses in a recording.
+- `js/sound.js`: audio setup, effects (`SFX`) and the live news theme (`musicBeat`). Everything goes through `mix`, which the recorder also hears.
+- `js/looks.js`: palettes, backdrops, desks, suits, surprises; `freshStyle` picks a new one of each, never the same twice in a row. The style is saved with the episode; `style.seed` makes camera and photo choices repeatable.
+- `js/set.js`: builds the 3D set (`buildSet`), backdrops `DROP`, desks `DESK`, surprise models, picture textures (`picTex`).
+- `js/timeline.js`: `buildTimeline(ep)` makes the whole plan `TL`: words, captions, pictures (`reveals`), camera `shots`, sounds `fx`, the surprise `gag`.
+- `js/show.js`: draws time `t` of the plan: `stage3D`, then `overlay` on the 1080x1920 layout, all into the `stage` canvas (preview and video are the same picture).
+- `js/player.js`: play, pause, seek, the iPhone-voice clock and the video recorder.
+- `js/app.js`: the page, saving (IndexedDB `newsstar`), photos, the teleprompter, save and share.
+
+## Rules
+- The voice sets the length. The sound clock (`AudioContext`) drives the picture, except with the iPhone voice, where the show waits at each sentence's end.
+- Keep words out of the top 130 px, the bottom 300 px and the lower right edge (TikTok and YouTube buttons), and the headline off the anchor's face.
+- iPhone voices (Daniel, Samantha, Karen, as in Climate Quest) can't be recorded into the video file by a web page. That mode offers screen recording instead.
+- Safari has no canvas `filter`, limits canvas memory (free big canvases, see `bigClear`), and only starts audio or speech from a tap.
+- Add a new surprise, backdrop or desk to its list in `looks.js` and its builder in `set.js` (a surprise also needs `gagTick` in `show.js` and a sound in `timeline.js`).
+- All music and effects are made in code. No real logos or copied characters on the set.
+- Not built yet: video clips, two anchors, an in-app AI voice, a list of past episodes.
+
+## Testing
+Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
