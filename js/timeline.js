@@ -6,9 +6,9 @@ function tickerItems(ep){ const S=ep.segs.filter(s=>s.type==='story'), up=s=>s.t
 const onScreen=(ep,k)=>(ep[k]||'').trim()||ep.show||'News'; // tScreen, tDesk and tCorner: left empty, they show the title
 const segText=s=>s.text;
 function photosOf(ep,i){ return ep.photos.filter(p=>p.seg===i); }
-const speedOf=ep=>[1,1.5,2].includes(ep.speed)?ep.speed:1; // how fast the voice goes. Cameras, music and Lucy keep their own speed
+const SPEEDS=[1,1.1,1.25], speedOf=ep=>SPEEDS.includes(ep.speed)?ep.speed:1; // how fast the voice goes. Cameras, music and Lucy keep their own speed
 function addTake(TL,w,tk,t){ const k=TL.sp, sh=voiceShape(tk.audio); alignWords(w,sh); w.forEach(o=>{ o.t0=t+(o.t0-sh.start)/k; o.t1=t+(o.t1-sh.start)/k; }); const s0=sh.start/k, lead=Math.min(0.08,s0); TL.audio.push({buf:stretchVoice(tk.audio,k),at:t-lead,from:s0-lead,len:(sh.end-sh.start)/k+lead+0.14}); return w[w.length-1].t1; }
-function buildTimeline(ep){ const S=ep.segs, st=ep.style, r=mulberry32(st.seed^0x5bd1), TL={segs:[],words:[],audio:[],fx:[],reveals:[],shots:[],chunks:[],sents:[],montage:null,gag:null,dur:0,rough:false,sp:speedOf(ep)}, sp=TL.sp, rate=(ep.rate||1)*sp; TL.tick=tickerItems(ep);
+function buildTimeline(ep){ const S=ep.segs, st=ep.style, r=mulberry32(st.seed^0x5bd1), TL={segs:[],words:[],audio:[],fx:[],reveals:[],shots:[],chunks:[],sents:[],montage:null,gag:null,dur:0,rough:false,sp:speedOf(ep)}, sp=TL.sp, rate=sp; TL.tick=tickerItems(ep);
   const mk=S.map(s=>segWords(segText(s)));
   if(ep.voice==='file'&&ep.file&&ep.file.audio){ const all=[]; mk.forEach((w,i)=>{ if(S[i].type==='lucy'&&!S[i].typed)return; if(w.length)w[w.length-1].seg=1; all.push(...w); }); alignWords(all,voiceShape(ep.file.audio)); all.forEach(o=>{ o.t0/=sp; o.t1/=sp; }); // one recording of the whole script
     const off=0.12-(all[0]?all[0].t0:0); all.forEach(o=>{ o.t0+=off; o.t1+=off; }); TL.audio.push({buf:stretchVoice(ep.file.audio,sp),at:Math.max(0,off),from:Math.max(0,-off)});
@@ -31,7 +31,7 @@ function buildTimeline(ep){ const S=ep.segs, st=ep.style, r=mulberry32(st.seed^0
   // pictures
   const show=rBag(SHOWS,r); stories.forEach(g=>{ const ph=photosOf(ep,g.i), n=Math.max(1,ph.length), a=g.t0+0.45, L=(g.end-a)/n; for(let k=0;k<n;k++){ const t=k?snap(a+k*L,a+(k-0.4)*L,a+(k+0.4)*L):a, m=ph[k]?show():'screen'; TL.reveals.push({t,end:g.end,s:g.i,pic:ph[k]?{photo:ph[k].id}:{seg:g.i},m,sd:r()<0.5?-1:1,len:m==='full'?Math.min(2.6,L*0.45):m==='toss'?Math.min(3.2,L*0.55):L}); TL.fx.push({t,k:{screen:'whoosh',cables:'cable',holo:'holo',flip:'pop',full:'whoosh',toss:'flash'}[m]}); } }); TL.reveals.forEach((v,i)=>{ const n=TL.reveals[i+1]; if(n&&n.s===v.s)v.end=n.t; });
   // one surprise, in the middle of a story that isn't sad
-  if(ep.gagOn){ const q0=sp>1?1.4:3, q1=sp>1?2.8:3.2, L=stories.filter(g=>g.mood!=='bad'&&g.end-g.t0>q0+q1+0.3), g=L.length>2?L[1+Math.floor(r()*(L.length-1))]:L[L.length-1]; if(g){ const t=snap(g.t0+(g.end-g.t0)*0.5,g.t0+q0,g.end-q1); TL.gag={t,end:Math.min(g.end,t+4),k:st.gag}; TL.fx.push({t:t+0.25,k:{lucy:'bark',slime:'squish',boom:'bonk',ufo:'ufo',chicken:'cluck'}[st.gag]}); } }
+  if(ep.gagOn){ const q0=3/sp, q1=3.2/Math.min(sp,1.15), L=stories.filter(g=>g.mood!=='bad'&&g.end-g.t0>q0+q1+0.3), g=L.length>2?L[1+Math.floor(r()*(L.length-1))]:L[L.length-1]; if(g){ const t=snap(g.t0+(g.end-g.t0)*0.5,g.t0+q0,g.end-q1); TL.gag={t,end:Math.min(g.end,t+4),k:st.gag}; TL.fx.push({t:t+0.25,k:{lucy:'bark',slime:'squish',boom:'bonk',ufo:'ufo',chicken:'cluck'}[st.gag]}); } }
   // cameras: a new shot about every three seconds, changing on a word
   const cam=rBag(CAMS,r); let after=TL.montage?TL.montage.end:0;
   for(const g of G){ if(g.type==='lucy'&&TL.bark){ TL.shots.push({t:g.t0,end:g.end,k:'lucy',sd:1,s:g.i}); continue; } let t=Math.max(g.t0,g===G[0]?after:0), first=true; while(t<g.end-0.05){ let e=t+2.7+r()*1.5; if(g.end-e<1.7)e=g.end; else e=snap(e,t+1.8,g.end-1.5); const rv=TL.reveals.filter(v=>v.t<t+1&&v.end>t+0.4&&v.s===g.i).pop(), item=rv&&['cables','holo','flip','screen'].includes(rv.m)&&rv.t+2.6>t;

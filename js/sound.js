@@ -1,10 +1,11 @@
 // Sound: effects and the news theme are made live (no audio files, except Lucy's bark), so there is nothing to claim copyright on.
 // Everything goes through `mix`, which feeds both the speaker and the video recorder.
 let AC=null, mix=null, musG=null, voxG=null, sfxG=null, noiseBuf=null, barkP=null;
-function audioInit(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); mix=AC.createDynamicsCompressor(); mix.threshold.value=-10; mix.ratio.value=4; mix.connect(AC.destination);
+function audioInit(m){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); mix=AC.createDynamicsCompressor(); mix.threshold.value=-10; mix.ratio.value=4; mix.connect(AC.destination);
     musG=AC.createGain(); voxG=AC.createGain(); sfxG=AC.createGain(); for(const g of [musG,voxG,sfxG])g.connect(mix); musG.gain.value=0;
     noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; barkP=barkLoad(); }
-  audioMode('playback'); return Promise.all([AC.state!=='running'?AC.resume().catch(()=>{}):0,barkP]); }
+  audioMode(m||'playback'); return Promise.all([AC.state!=='running'?AC.resume().catch(()=>{}):0,barkP]); }
+// ('auto' while the iPhone's own voice reads: 'playback' would take the phone's sound for itself and shut the voice out)
 function audioMode(m){ try{ if(navigator.audioSession)navigator.audioSession.type=m; }catch(e){} } // so the iPhone's silent switch doesn't mute the show
 const mf=n=>440*Math.pow(2,(n-69)/12);
 let live=[]; // everything scheduled, so stopping the show stops it at once

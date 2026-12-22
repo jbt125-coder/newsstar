@@ -17,18 +17,19 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 ## Rules
 - The voice sets the length. The sound clock (`AudioContext`) drives the picture, except with the iPhone voice, where the show waits at each sentence's end.
 - Keep words out of the top 130 px, the bottom 300 px and the lower right edge (TikTok and YouTube buttons), and the headline off the anchor's face.
-- iPhone voices (Daniel, Samantha, Karen, as in Climate Quest) can't be recorded into the video file by a web page. That mode offers screen recording instead.
+- iPhone voices (Daniel, Samantha, Karen, as in Climate Quest) can't be recorded into the video file by a web page. That mode offers screen recording instead. Wake the voice with a silent word (`voiceWake`), never a blank one, keep the audio session on 'auto' while it reads, and let `phoneTick` ask again when it doesn't start.
+- Safari's Reader view pops up when a page looks like an article: `quietText` moves text into `data-t`. Keep long text out of plain paragraphs (in tests read `dataset.t`).
 - Safari has no canvas `filter`, limits canvas memory (free big canvases, see `bigClear`), and only starts audio or speech from a tap.
 - Add a new surprise, backdrop or desk to its list in `looks.js` and its builder in `set.js` (a surprise also needs `gagTick` in `show.js` and a sound in `timeline.js`).
 - Lucy is modeled on the owner's real dog (`mkLucy`): mostly white, a few small random black spots, long flat hanging ears like Blockstar's Lucy (the owner prefers that shape) mostly black with a little white, so they show against her white head, freckled muzzle, dark patch at the tail. Don't make her a Dalmatian. Her bed is a plain gray cushion (the owner asked for no blanket and no toy). She (`ep.lucy`, on by default) naps on a cushion beside the anchor (`mkBed`, `lucyTick`); the floor in front of the desk is hidden by the ticker and the apps' buttons. The last part, type `lucy` ("What do you think, Lucy?"), is added by `syncLucy` unless the script ends with its own question to her (`typed`); `TL.bark` times her two woofs: a real recording the owner picked (`js/bark.js`), `BARK_GAP` apart. With an audio file, the added line has its own recording.
 - The picture at the top of the app is the idle view (camera `title`): Lucy sits beside the desk, awake, and her bed is hidden.
 - The picture runs on the frame clock and leans toward the sound's clock (`smoothT`): never set `Show.t` straight from `AC.currentTime`, it jumps on phones and the camera stutters. Phones that can't hold 60 frames a second drop to a steady 30 (`pace`). Camera moves must be continuous inside a shot.
-- Speed (`ep.speed`, 1, 1.5 or 2) only squeezes the voice: words are matched on the original recording, then their times are divided by `TL.sp`, and the plan is built from those times. Never speed up the music, the camera moves or Lucy's bark.
+- Speed (`ep.speed`, 1, 1.1 or 1.25: the owner found 1.5 and 2 too fast) only squeezes the voice: words are matched on the original recording, then their times are divided by `TL.sp`, and the plan is built from those times. Never speed up the music, the camera moves or Lucy's bark.
 - Words on the set: `onScreen(ep,'tScreen'|'tDesk'|'tCorner')`, empty means the show title. The ticker is `tickerItems` (`ep.tick`: heads, story, rumors, mix); rumors are never spoken and always carry a RUMOR label.
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=9/?v=10/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=10/?v=11/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
