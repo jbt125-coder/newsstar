@@ -77,15 +77,15 @@ function mkChicken(){ const g=new THREE.Group(), W=cm('#fafaf4'); put(g,0.3,0.28
 
 function killTree(g){ g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); }); }
 const SW=3.3, SH=2.3, SY=3.36; // the big screen
-function buildSet(ep){ if(SET){ scene.remove(SET.root); killTree(SET.root); SET.tex.forEach(t=>t.dispose()); }
+function buildSet(ep){ if(SET){ scene.remove(SET.root); SET.drops.forEach(g=>g.traverse(o=>{ if(o.material&&o.material.map)o.material.map.dispose(); })); killTree(SET.root); SET.tex.forEach(t=>t.dispose()); }
   const st=ep.style, P=PALS[st.pal], r=mulberry32(st.seed), root=new THREE.Group(); scene.add(root); scene.background=new THREE.Color(P.c); root.userData={blink:[],pulse:[]};
-  const S=SET={root,P,tex:[],ep};
+  const S=SET={root,P,tex:[],ep,drops:[]};
   S.amb=new THREE.AmbientLight('#ffffff',0.62); S.key=new THREE.DirectionalLight('#fff4e4',0.62); S.key.position.set(2.5,5,6); S.rimA=new THREE.PointLight(P.a,0.8,9); S.rimA.position.set(-2.6,3,1); S.rimB=new THREE.PointLight(P.b,0.55,9); S.rimB.position.set(2.8,2.4,1.4); root.add(S.amb,S.key,S.rimA,S.rimB);
-  const drop=new THREE.Group(); drop.userData=root.userData; root.add(drop); DROP[st.drop](drop,P,r);
-  const fl=cvTex(256,256,(x)=>{ for(let i=0;i<8;i++)for(let j=0;j<8;j++){ x.fillStyle=shadeHex(P.c,(i+j)%2?1.1:1.2); x.fillRect(i*32,j*32,32,32); } }); S.tex.push(fl); const fm=new THREE.Mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshLambertMaterial({map:fl})); fm.rotation.x=-Math.PI/2; fm.position.z=2; root.add(fm);
+  const drop=new THREE.Group(); drop.userData=root.userData; root.add(drop); DROP[st.drop](drop,P,r); S.drops.push(drop);
+  const fl=cvTex(256,256,(x)=>{ for(let i=0;i<8;i++)for(let j=0;j<8;j++){ x.fillStyle=shadeHex(P.c,(i+j)%2?1.1:1.2); x.fillRect(i*32,j*32,32,32); } }); S.tex.push(fl); const fm=new THREE.Mesh(new THREE.PlaneGeometry(32,16),new THREE.MeshLambertMaterial({map:fl})); fm.rotation.x=-Math.PI/2; fm.position.set(5,0,2); fl.wrapS=THREE.RepeatWrapping; fl.repeat.x=2; root.add(fm);
   put(root,3.6,0.12,2.4,lm(shadeHex(P.a,0.5)),0,-0.05,0); put(root,3.66,0.05,2.46,glow(P.b),0,-0.04,0).scale.y=0.6;
   const ft=deskFront(P,onScreen(ep,'tDesk')); S.tex.push(ft); const desk=new THREE.Group(); root.add(desk); DESK[st.desk](desk,P,(w,h,z)=>{ const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:ft})); p.position.set(0,0.47,z); desk.add(p); },r);
-  put(desk,0.1,0.13,0.1,cm(P.b),0.3,1.02,0.66); put(desk,0.03,0.07,0.05,cm(P.b),0.37,1.02,0.66); put(desk,0.34,0.02,0.24,cm('#ffffff'),0,0.965,0.52); put(desk,0.46,0.03,0.3,cm('#2a2e36'),-0.72,0.965,0.55); const lid=put(desk,0.46,0.28,0.02,cm('#3a3e48'),-0.72,1.09,0.69); lid.rotation.x=0.25;
+  S.mug=new THREE.Group(); desk.add(S.mug); put(S.mug,0.1,0.13,0.1,cm(P.b),0.3,1.02,0.66); put(S.mug,0.03,0.07,0.05,cm(P.b),0.37,1.02,0.66); S.paper=put(desk,0.34,0.02,0.24,cm('#ffffff'),0,0.965,0.52); put(desk,0.46,0.03,0.3,cm('#2a2e36'),-0.72,0.965,0.55); const lid=put(desk,0.46,0.28,0.02,cm('#3a3e48'),-0.72,1.09,0.69); lid.rotation.x=0.25;
   // the big screen: two sheets, so a new picture can wipe over the last one
   put(root,SW+0.24,SH+0.24,0.14,lm('#14161c'),0,SY,-2.3); S.frame=put(root,SW+0.34,SH+0.34,0.05,glow(P.b),0,SY,-2.36); const pl=z=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),new THREE.MeshBasicMaterial({color:'#ffffff'})); m.position.set(0,SY,z); root.add(m); return m; }; S.scr=[pl(-2.22),pl(-2.21)];
   // pictures that come into the set: on cables, as a hologram, or as a flipping card
@@ -99,10 +99,11 @@ function buildSet(ep){ if(SET){ scene.remove(SET.root); killTree(SET.root); SET.
   S.gfx=ep.segs.map(s=>s.type==='story'?{c:null,t:null,s}:null); S.pt=new Map();
   S.who=buildAnchor(ep); root.add(S.who.g); S.who.g.position.set(0,0.02,-0.08);
   S.gags={}; // made when they're needed (gagModel)
-  if(ep.lucy){ S.bed=mkBed(P); S.bed.position.set(1.12,0,-1.0); root.add(S.bed); S.tex.push(S.bed.userData.t); S.lucy=mkLucy(); S.lucy.scale.setScalar(0.8); root.add(S.lucy); }
+  if(ep.mode&&ep.mode!=='news')buildCouch(S,ep,P,st);
+  if(ep.lucy){ if(ep.lucyUp){ S.play=mkPlay(P); root.add(S.play); } S.bed=mkBed(P); S.bed.position.set(1.12,0,-1.0); root.add(S.bed); S.tex.push(S.bed.userData.t); S.lucy=mkLucy(); S.lucy.scale.setScalar(0.8); root.add(S.lucy); }
   { const n=130, m=new THREE.InstancedMesh(new THREE.BoxGeometry(0.07,0.07,0.012),new THREE.MeshBasicMaterial(),n), c=[P.a,P.b,P.d,'#ffffff','#ff4fb0']; S.cf=[]; for(let i=0;i<n;i++){ m.setColorAt(i,new THREE.Color(c[i%5])); S.cf.push([(r()-0.5)*4,r()*2.4,(r()-0.3)*2.6,0.9+r()*0.8,r()*6,r()*6]); } m.frustumCulled=false; m.visible=false; root.add(m); S.conf=m; }
   return S; }
-function gagModel(k){ const S=SET; let G=S.gags[k]; if(!G){ G=S.gags[k]=({lucy:mkLucy,slime:mkSlime,boom:mkBoom,ufo:()=>mkUfo(S.P),chicken:mkChicken})[k](); G.visible=false; S.root.add(G); } return G; }
+function gagModel(k){ const S=SET; let G=S.gags[k]; if(!G){ G=S.gags[k]=GAG[k].make?GAG[k].make(S.P):({lucy:mkLucy,slime:mkSlime,boom:mkBoom,ufo:()=>mkUfo(S.P),chicken:mkChicken})[k](); G.visible=false; S.root.add(G); } return G; }
 // a texture for a picture: {photo:id} or {seg:index} (its headline graphic) or null (the logo)
 function picTex(k){ const S=SET; if(!k)return S.logo; if(k==='plain')return S.plain; if(k.photo){ const ph=S.ep.photos.find(p=>p.id===k.photo); if(ph&&ph.img){ let t=S.pt.get(ph.id); if(!t){ t=cvTex(1024,714,(x,w,h)=>drawPhoto(x,ph.img,w,h)); S.pt.set(ph.id,t); S.tex.push(t); } return t; } }
   const g=S.gfx[k.seg]; if(!g)return S.logo; if(!g.t){ g.t=cvTex(1024,714,(x,w,h)=>drawGraphic(x,w,h,S.P,g.s.head,g.s.mood)); S.tex.push(g.t); } return g.t; }

@@ -41,3 +41,26 @@ function musicBeat(M,step,t,sp,full){ const bar=Math.floor(step/16), s=step%16, 
   if(M.bass[s])osc('sawtooth',mf(root+12),0,t,sp*1.7,0.09,out);
   if(s===0)for(const n of [0,7,12])osc('triangle',mf(root+24+n),0,t,sp*14,0.03,out,0.2);
   if(full&&M.brass[s])for(const n of [0,4,7,12])osc('sawtooth',mf(root+24+n),0,t,sp*(s===0?5:2),0.045,out,0.02); }
+
+// ---- the sounds of the other surprises (gags.js)
+Object.assign(SFX,{
+  ding:t=>{ osc('sine',1320,0,t,0.5,0.2,sfxG); osc('sine',1046,0,t+0.28,0.7,0.2,sfxG); nz(500,200,1,t+1.45,0.15,0.4,sfxG); },
+  achoo:t=>{ osc('triangle',300,520,t,0.35,0.1,sfxG,0.1); osc('triangle',340,640,t+0.45,0.45,0.13,sfxG,0.1); nz(2600,900,0.7,t+1.0,0.4,0.8,sfxG,'bandpass',0.01); osc('sawtooth',420,150,t+1.0,0.3,0.12,sfxG); },
+  cannon:t=>{ osc('sine',150,40,t,0.5,0.8,sfxG); nz(2500,300,0.5,t,0.45,0.6,sfxG); [72,76,79,84].forEach((n,i)=>osc('triangle',mf(n),0,t+0.15+i*0.06,0.35,0.1,sfxG)); },
+  power:t=>{ osc('sawtooth',320,40,t,0.7,0.14,sfxG); nz(900,100,1,t,0.2,0.3,sfxG); osc('sine',620,560,t+1.0,0.09,0.12,sfxG); osc('sine',620,560,t+1.35,0.09,0.12,sfxG); osc('square',900,900,t+2.9,0.05,0.05,sfxG); },
+  typing:t=>{ for(let i=0;i<14;i++)nz(2600+(i*777)%1800,2000,3,t+i*0.105,0.035,0.35,sfxG); osc('sawtooth',520,880,t+1.55,0.22,0.06,sfxG,0.05); osc('sawtooth',880,430,t+1.77,0.35,0.06,sfxG,0.02); },
+  chitter:t=>{ for(let i=0;i<9;i++)osc('square',1500+(i%3)*300,2300,t+i*0.075+(i>4?0.9:0),0.05,0.05,sfxG); nz(3500,5000,1,t+1.25,0.25,0.25,sfxG); },
+  honk:t=>{ for(const [d,f] of [[0,330],[0.45,290],[0.8,370],[1.5,300],[1.85,340]]){ osc('sawtooth',f,f*0.8,t+d,0.2,0.07,sfxG,0.02); osc('square',f*1.5,f*1.2,t+d,0.18,0.03,sfxG,0.02); } },
+  roar:t=>{ nz(500,140,0.8,t,1.25,0.7,sfxG,'lowpass',0.12); osc('sawtooth',150,55,t,1.2,0.35,sfxG,0.1); osc('sawtooth',97,48,t,1.25,0.3,sfxG,0.1); },
+  sneak:t=>{ [48,0,51,0,54,0,53].forEach((n,i)=>{ if(n)osc('triangle',mf(n+12),0,t+i*0.2,0.13,0.2,sfxG); }); osc('sine',500,900,t+1.75,0.15,0.14,sfxG); },
+  boo:t=>{ osc('sine',300,620,t,0.5,0.16,sfxG,0.15); osc('sine',620,280,t+0.5,0.9,0.16,sfxG,0.02); osc('sine',626,286,t+0.5,0.9,0.1,sfxG,0.02); },
+  robo:t=>{ for(let i=0;i<11;i++){ osc('square',mf([72,79,76,84,72,81,79][i%7]),0,t+0.5+i*0.25,0.1,0.05,sfxG); osc('sine',120,50,t+0.5+i*0.25,0.12,0.3,sfxG); } osc('sawtooth',90,160,t,0.5,0.06,sfxG); },
+  squeak:t=>{ for(let i=0;i<10;i++){ const f=900+(i*383)%700; osc('sine',f,f*1.5,t+0.3+i*0.17,0.07,0.13,sfxG); osc('sine',f*1.5,f*0.9,t+0.37+i*0.17,0.08,0.11,sfxG); } },
+  sink:t=>{ osc('sine',900,180,t,1.7,0.16,sfxG,0.05); nz(3000,1200,2,t,1.5,0.07,sfxG,'bandpass',0.1); osc('sine',250,1300,t+2.6,0.25,0.18,sfxG); },
+  spill:t=>{ osc('square',900,500,t-0.0,0.06,0.09,sfxG); for(let i=0;i<7;i++)osc('sine',240+(i*97)%160,480,t+0.12+i*0.13,0.11,0.14,sfxG); nz(1200,500,1,t+0.1,1.0,0.12,sfxG); },
+  toot:t=>{ for(let i=0;i<14;i++)osc('sawtooth',105+Math.sin(i*1.3)*22,80,t+i*0.042,0.05,0.24,sfxG); osc('sawtooth',90,150,t+0.6,0.16,0.18,sfxG); },
+  rocket:t=>{ nz(300,1400,0.6,t,1.9,0.6,sfxG,'lowpass',0.3); osc('sawtooth',60,150,t,1.6,0.16,sfxG,0.3); osc('sine',900,300,t+2.7,0.5,0.1,sfxG); },
+  wind:t=>{ nz(500,1100,3,t,1.6,0.45,sfxG,'bandpass',0.6); nz(1000,420,3,t+1.3,1.8,0.45,sfxG,'bandpass',0.5); },
+  disco:t=>{ for(let i=0;i<12;i++){ osc('sine',130,45,t+i*0.25,0.14,0.45,sfxG); nz(8000,8000,1,t+0.125+i*0.25,0.05,0.14,sfxG,'highpass'); osc('sawtooth',mf([45,57,48,60,43,55,45,57][i%8]),0,t+0.125*(i%2)+i*0.25,0.11,0.1,sfxG); if(i%4===2)for(const n of [69,72,76])osc('sawtooth',mf(n),0,t+i*0.25,0.2,0.035,sfxG); } },
+  crash:t=>{ nz(4000,700,0.5,t,0.5,0.7,sfxG); osc('sine',160,45,t,0.35,0.6,sfxG); [2100,2750,3300].forEach((f,i)=>osc('triangle',f,f*0.95,t+0.03*i,0.5,0.05,sfxG)); for(let i=0;i<5;i++)nz(5000,3000,2,t+0.5+i*0.27,0.06,0.16,sfxG); },
+  splat:t=>{ nz(500,2600,1.2,t,1.4,0.3,sfxG,'bandpass',0.7); [67,72,76].forEach((n,i)=>osc('sawtooth',mf(n),0,t+0.2+i*0.12,0.3,0.05,sfxG)); osc('sine',200,50,t+1.65,0.35,0.7,sfxG); nz(1200,300,0.7,t+1.65,0.2,0.5,sfxG); osc('sine',900,350,t+2.15,0.8,0.08,sfxG); } });

@@ -6,7 +6,7 @@ const PALS=[ // a: main, b: accent, c: dark background, d: caption highlight
   {n:'Lava',a:'#c81e1e',b:'#ff9a1f',c:'#1c0708',d:'#ffc24a'},{n:'Ocean',a:'#0a86b8',b:'#5affd8',c:'#041c2c',d:'#5affd8'}];
 const DROPS=['skyline','arcade','cubes','panels','retro','map'], DESKS=['curve','slab','crate','glass'];
 const SUITS=[['#1c2a4a','#c8202a'],['#2a2a30','#ffb020'],['#5a1a2a','#e8e0c8'],['#1f4a3a','#ffd23a'],['#4a2a6a','#5affd8'],['#8a2020','#1c1c22'],['#c8b088','#2a4a8a']];
-const GAGS=['lucy','slime','boom','ufo','chicken'], SHOWS=['screen','cables','holo','flip','full','toss'], CAMS=['wide','close','low','side','crane','push','screen','orbit'];
+const SHOWS=['screen','cables','holo','flip','full','toss'], CAMS=['wide','close','low','side','crane','push','screen','orbit'];
 function rPick(a,r,not){ const l=a.length>1?a.filter(x=>x!==not):a; return l[Math.floor(r()*l.length)]; }
 function rBag(list,r){ let b=[],last=null; return ok=>{ for(let n=0;n<60;n++){ if(!b.length){ b=list.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } }
     let i=b.findIndex(x=>x!==last&&(!ok||ok(x))); if(i>=0){ last=b.splice(i,1)[0]; return last; } b=[]; if(n>2)last=null; } return list[0]; }; }
