@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=19/?v=20/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=20/?v=21/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
