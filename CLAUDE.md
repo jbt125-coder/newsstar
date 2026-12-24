@@ -31,11 +31,11 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - The picture at the top of the app is the idle view (camera `title`): Lucy sits beside the desk, awake, and her bed is hidden.
 - The picture runs on the frame clock and leans toward the sound's clock (`smoothT`): never set `Show.t` straight from `AC.currentTime`, it jumps on phones and the camera stutters. Phones that can't hold 60 frames a second drop to a steady 30 (`pace`). Camera moves must be continuous inside a shot.
 - Speed (`ep.speed`: buttons for 1, 1.1 and 1.25, or any typed number from 0.5 to 3) only squeezes the voice: words are matched on the original recording, then their times are divided by `TL.sp`, and the plan is built from those times. Never speed up the music, the camera moves or Lucy's bark.
-- Words on the set: `onScreen(ep,'tScreen'|'tDesk'|'tCorner')`, empty means the show title. The ticker is `tickerItems` (`ep.tick`: heads, story, rumors, mix); rumors are never spoken and always carry a RUMOR label.
+- Words on the set: `onScreen(ep,'tScreen'|'tDesk'|'tCorner')`, empty means the show title. The ticker is `tickerItems` (`ep.tick`: heads, story, rumors, mix, none; `ep.tickIv` false hides it during the interview; with nothing to scroll the bar isn't drawn); rumors are never spoken and always carry a RUMOR label.
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=13/?v=14/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=14/?v=15/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
