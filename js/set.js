@@ -58,7 +58,7 @@ function buildAnchor(ep){ const g=new THREE.Group(); g.scale.setScalar(0.94); g.
 const LUCY_T={}; function lucyTex(k,w,h,draw){ return LUCY_T[k]||(LUCY_T[k]=(()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'), px=(col,L)=>{ x.fillStyle=col; for(const [a,b,e,f] of L)x.fillRect(a,b,e||1,f||1); }; px('#f6f4ee',[[0,0,w,h]]); draw(px); const t=new THREE.CanvasTexture(c); t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; return new THREE.MeshLambertMaterial({map:t}); })()); }
 function mkLucy(){ const g=new THREE.Group(), W=cm('#f6f4ee'), K=cm('#17171b'), B='#1c1c20', M='#6e6e74', F='#c9c8c6';
   const side=k=>lucyTex('side'+k,18,8,px=>{ px(F,[[3,2],[8,5],[12,1],[14,4],[6,6]]); px(M,k?[[10,2]]:[[7,5]]); px(B,k?[[3,1],[8,4],[14,2,2,1]]:[[4,2],[11,1,1,2],[14,4]]); }), top=lucyTex('top',8,18,px=>{ px(F,[[2,4],[5,9]]); px(B,[[5,4],[2,9,1,2]]); px(M,[[1,15,6,3]]); px(B,[[2,16,4,2]]); }), rear=lucyTex('rear',8,8,px=>{ px(M,[[2,0,4,2]]); px(B,[[3,0,2,1]]); });
-  const bd=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.32,0.72),[side(0),side(1),top,W,rear,W]); bd.position.y=0.5; g.add(bd); put(g,0.3,0.26,0.12,W,0,0.47,-0.38); put(g,0.22,0.16,0.08,cm('#ece8dc'),0,0.42,-0.43); // her fluffy chest
+  const bd=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.32,0.72),[side(0),side(1),top,W,rear,W]); bd.position.y=0.5; g.add(bd); put(g,0.3,0.26,0.12,W,0,0.47,-0.38); g.userData.fluff=put(g,0.22,0.16,0.08,cm('#ece8dc'),0,0.42,-0.43); // her fluffy chest
   const h=new THREE.Group(); h.position.set(0,0.72,-0.42); g.add(h); const face=lucyTex('face',16,15,px=>{ px(F,[[8,1],[7,2]]); px('#8a7a74',[[3,4,3,1],[10,4,3,1]]); }); const hd=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.31,0.28),[W,W,W,W,W,face]); hd.position.y=0.05; h.add(hd);
   const mz=lucyTex('muz',10,8,px=>{ px(M,[[1,4],[8,5]]); px(B,[[8,3]]); px('#55555c',[[3,5,4,2]]); }), ms=lucyTex('muzs',8,8,px=>{ px(B,[[3,3]]); px(M,[[5,5]]); }); const mu=new THREE.Mesh(new THREE.BoxGeometry(0.19,0.14,0.15),[ms,ms,W,W,W,mz]); mu.position.set(0,-0.02,-0.2); h.add(mu); put(h,0.095,0.07,0.04,K,0,0.035,-0.28); // muzzle and nose
   g.userData.eyes=[]; for(const s of [-1,1]){ g.userData.eyes.push(put(h,0.05,0.055,0.012,cm('#24140d'),s*0.085,0.095,-0.143)); }
@@ -85,7 +85,8 @@ function buildWide(S,ep,P,st){ const g=new THREE.Group(), iv=ep.mode&&ep.mode!==
   return g; }
 function killTree(g){ g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); }); }
 const SW=3.3, SH=2.3, SY=3.36; // the big screen
-function buildSet(ep){ if(SET){ scene.remove(SET.root); SET.drops.forEach(g=>g.traverse(o=>{ if(o.material&&o.material.map)o.material.map.dispose(); })); killTree(SET.root); SET.tex.forEach(t=>t.dispose()); }
+function buildSet(ep){ buildSet0(ep); dressLucy(ep); }
+function buildSet0(ep){ if(SET){ scene.remove(SET.root); SET.drops.forEach(g=>g.traverse(o=>{ if(o.material&&o.material.map)o.material.map.dispose(); })); killTree(SET.root); SET.tex.forEach(t=>t.dispose()); }
   const st=ep.style, P=PALS[st.pal], r=mulberry32(st.seed), root=new THREE.Group(); scene.add(root); scene.background=new THREE.Color(P.c); root.userData={blink:[],pulse:[]};
   const S=SET={root,P,tex:[],ep,drops:[]};
   S.amb=new THREE.AmbientLight('#ffffff',0.62); S.key=new THREE.DirectionalLight('#fff4e4',0.62); S.key.position.set(2.5,5,6); S.rimA=new THREE.PointLight(P.a,0.8,9); S.rimA.position.set(-2.6,3,1); S.rimB=new THREE.PointLight(P.b,0.55,9); S.rimB.position.set(2.8,2.4,1.4); root.add(S.amb,S.key,S.rimA,S.rimB);
@@ -112,7 +113,7 @@ function buildSet(ep){ if(SET){ scene.remove(SET.root); SET.drops.forEach(g=>g.t
   if(ep.lucy){ if(ep.lucyUp){ S.play=mkPlay(P); root.add(S.play); } S.bed=mkBed(P); S.bed.position.set(1.12,0,-1.0); root.add(S.bed); S.tex.push(S.bed.userData.t); S.lucy=mkLucy(); S.lucy.scale.setScalar(0.8); root.add(S.lucy); }
   { const n=130, m=new THREE.InstancedMesh(new THREE.BoxGeometry(0.07,0.07,0.012),new THREE.MeshBasicMaterial(),n), c=[P.a,P.b,P.d,'#ffffff','#ff4fb0']; S.cf=[]; for(let i=0;i<n;i++){ m.setColorAt(i,new THREE.Color(c[i%5])); S.cf.push([(r()-0.5)*4,r()*2.4,(r()-0.3)*2.6,0.9+r()*0.8,r()*6,r()*6]); } m.frustumCulled=false; m.visible=false; root.add(m); S.conf=m; }
   return S; }
-function gagModel(k){ const S=SET; let G=S.gags[k]; if(!G){ G=S.gags[k]=GAG[k].make?GAG[k].make(S.P):({lucy:mkLucy,slime:mkSlime,boom:mkBoom,ufo:()=>mkUfo(S.P),chicken:mkChicken})[k](); G.visible=false; S.root.add(G); } return G; }
+function gagModel(k){ const S=SET; let G=S.gags[k]; if(!G){ G=S.gags[k]=GAG[k].make?GAG[k].make(S.P):({lucy:mkLucy,slime:mkSlime,boom:mkBoom,ufo:()=>mkUfo(S.P),chicken:mkChicken})[k](); G.visible=false; S.root.add(G); if(k==='lucy')dressLucy(S.ep); } return G; }
 // a texture for a picture: {photo:id} or {seg:index} (its headline graphic) or null (the logo)
 function picTex(k){ const S=SET; if(!k)return S.logo; if(k==='plain')return S.plain; if(k.photo){ const ph=S.ep.photos.find(p=>p.id===k.photo); if(ph&&ph.img){ let t=S.pt.get(ph.id); if(!t){ t=cvTex(1024,714,(x,w,h)=>drawPhoto(x,ph.img,w,h)); S.pt.set(ph.id,t); S.tex.push(t); } return t; } }
   const g=S.gfx[k.seg]; if(!g)return S.logo; if(!g.t){ g.t=cvTex(1024,714,(x,w,h)=>drawGraphic(x,w,h,S.P,g.s.head,g.s.mood)); S.tex.push(g.t); } return g.t; }

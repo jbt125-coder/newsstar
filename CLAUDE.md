@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=18/?v=19/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=19/?v=20/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -57,3 +57,7 @@ The preview fills the screen it's on and follows it when the phone is turned (`s
 iPhone Safari only lets a `<video>` go full screen, so `fsPrime` feeds the `stage` canvas into one and `fsGo` makes that full screen; other browsers use the normal way on `#full`. If it fails, `fsHelp` explains the Home Screen way. This can only be tested on a real iPhone.
 
 Lucy turns round on the side away from the guest when she hops up (`lucyTreat`), or her nose sweeps into their arm.
+
+## Lucy's costumes (`js/costumes.js`)
+
+`ep.pup` is `none`, `random` or a key of `PUPS`; `ep.pupC[key]` holds her two custom colors for that costume. `dressLucy(ep)` puts it on every Lucy (after `buildSet`, in the dressing-up window, at the start of a show). `random` takes a new one (`nextPup`, no repeats) each time a show starts. A costume's `build(w)` adds boxes to her moving parts: `w.H` head, `w.B` body, `w.T`/`w.A` are the colors, `w.TL` tail, `w.F` things on her chest and `w.C` a suit's chest (both hidden while she lies down, or they poke through her face). Nothing may cover her eyes or nose, except glasses, masks and the like. Flags: `tall` (no pats on the hat) and `back` (no back rubs). Check a new one asleep, sitting, dancing and rolling over.
