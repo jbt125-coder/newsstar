@@ -31,7 +31,8 @@ function phoneSay(s){ const me=ph, id=me.i, guest=TL.segs[s.s].who==='guest', W=
   u.onboundary=e=>{ if(!mine())return; me.live=me.ok=true; let n=0,i=0; for(;i<W.length;i++){ n+=Y[i].length+1; if(n>e.charIndex)break; } if(W[i]&&Math.abs(Show.t-W[i].t0)>0.12)Show.t+=(W[i].t0-Show.t)*0.6; }; speechSynthesis.speak(u); }
 const VOICE_WAIT=1.3; // seconds the voice gets to start before it's asked again
 function phoneTick(dt){ const L=TL.sents, s=L[ph.i], now=performance.now(); let t=Show.t+dt; if(AC.state!=='running'&&now-(ph.res||0)>700){ ph.res=now; AC.resume().catch(()=>{}); }
-  if(s){ if(!ph.busy&&t>=s.t0){ ph.busy=true; ph.tries=ph.tries||0; ph.bad=ph.live=false; ph.at=now; const b=speechSynthesis.speaking||speechSynthesis.pending; ph.u=null; if(b)speechSynthesis.cancel(); ph.say=now+(b?150:0); }
+  if(s&&s.rec){ ph.busy=false; if(t>=s.t1)ph.i++; } // a catch phrase plays by itself (SFX.say); the voice waits
+  else if(s){ if(!ph.busy&&t>=s.t0){ ph.busy=true; ph.tries=ph.tries||0; ph.bad=ph.live=false; ph.at=now; const b=speechSynthesis.speaking||speechSynthesis.pending; ph.u=null; if(b)speechSynthesis.cancel(); ph.say=now+(b?150:0); }
     if(ph.busy&&ph.say&&now>=ph.say){ ph.say=0; phoneSay(s); }
     if(ph.busy){ const w=(now-ph.at)/1000, est=s.t1-s.t0; if(!ph.live&&!ph.say&&(w>VOICE_WAIT||ph.bad)&&!ph.quiet){ // it didn't start: clear it and ask again, and after three tries ask for a tap
         ph.bad=false; ph.u=null; speechSynthesis.cancel(); if(++ph.tries<3)ph.say=now+250; else if(phoneVoices().length&&!ph.asked&&!film){ ph.asked=true; ph.tries=0; ph.busy=false; Show.t=s.t0; showPause(true); $('cPause').textContent='▶'; poke(); toast('🗣️ The iPhone\'s voice didn\'t start. Tap the screen to try it again.'); return; } else { ph.quiet=true; ph.at=now; } }

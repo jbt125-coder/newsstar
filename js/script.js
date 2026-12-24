@@ -9,19 +9,20 @@ const EMOJI=/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{
 
 function cleanText(s){ return String(s).replace(EMOJI,'').replace(/^\s*(?:#{1,6}|[-*•]|>)\s+/,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*+|__|`/g,'').replace(/\s+/g,' ').trim(); }
 function cap1(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
-function headOf(raw,text){ const b=raw.match(/\*\*(.+?)\*\*/)||raw.match(/__(.+?)__/); let h=b?cleanText(b[1]):(text.match(/^.*?[.!?](?=\s|$)/)||[text])[0];
+function headOf(raw,text){ raw=noCa(raw); text=noCa(text); const b=raw.match(/\*\*(.+?)\*\*/)||raw.match(/__(.+?)__/); let h=b?cleanText(b[1]):(text.match(/^.*?[.!?](?=\s|$)/)||[text])[0];
   const cut=h.replace(CUE,''); if(cut.length>2)h=cut; h=h.replace(/[.!:,;\s]+$/,'').trim();
   const w=h.split(' '); if(w.length>11)h=w.slice(0,10).join(' ')+'…'; return cap1(h); }
 function moodOf(t){ return BAD.test(t)?'bad':GOOD.test(t)?'good':'news'; }
 
+const LUCYQ=/(?:^|[.!?]>?\s+)([^.!?]*\bLucy\b[^.!?]*\?(?:\s*<[^<>]*>)*)$/i; // the last question, to Lucy (a catch phrase can follow it)
 function parseScript(src){
   let paras=String(src||'').replace(/\r/g,'').split(/\n\s*\n/).map(p=>p.trim()).filter(p=>cleanText(p));
   if(paras.length===1&&/\n/.test(paras[0]))paras=paras[0].split('\n').map(p=>p.trim()).filter(p=>cleanText(p)); // no blank lines: every line is a part
   const out={title:'',date:'',segs:[]};
   // a short first line that isn't a sentence is the title (it is shown, not read)
-  if(paras.length>1){ const lines=paras[0].split('\n'), t=cleanText(lines[0]); if(t.split(' ').length<=12&&!/[.!?]$/.test(t)&&!CUE.test(t)){ if(lines.length>1)paras[0]=lines.slice(1).join('\n'); else paras.shift();
+  if(paras.length>1){ const lines=paras[0].split('\n'), t=cleanText(lines[0]); if(t.split(' ').length<=12&&!/[.!?]$/.test(t)&&!CUE.test(t)&&noCa(lines[0])===lines[0].replace(/\s+/g,' ').trim()){ if(lines.length>1)paras[0]=lines.slice(1).join('\n'); else paras.shift();
       const m=t.match(MONTH); if(m){ out.date=t.slice(m.index).trim(); out.title=t.slice(0,m.index).replace(/[\s\-–—:|,]+$/,''); } else out.title=t; } }
-  const P=paras.map(raw=>{ const text=cleanText(raw); return {raw,text,cue:CUE.test(text),bold:/^\W*(\*\*|__)/.test(raw),out:OUTRO.test(text)}; });
+  const P=paras.map(raw=>{ const text=cleanText(raw), q=noCa(text); return {raw,text,cue:CUE.test(q),bold:/^\W*(\*\*|__)/.test(noCa(raw)),out:OUTRO.test(q)}; });
   const marked=P.some(p=>p.cue||p.bold), S=out.segs; let phase='intro';
   P.forEach((p,i)=>{ let type;
     if(p.out&&(phase==='story'||phase==='outro'))type='outro';
@@ -32,7 +33,7 @@ function parseScript(src){
     if(type==='more'||(type!=='story'&&last&&last.type===type)){ last.text+=' '+p.text; last.raw+=' '+p.raw; } else S.push({type,text:p.text,raw:p.raw});
     if(type!=='more')phase=type; });
   // a last question to Lucy is its own part: she wakes up and answers it. "(Lucy barks)" is a direction, not something to read
-  const L=S[S.length-1]; if(L){ L.text=L.text.replace(/\s*[([]?\s*(?:lucy|she)\s+barks?[^.!?)\]]*[.!)\]]*\s*$/i,'').trim(); const m=L.text.match(/(?:^|[.!?]\s+)([^.!?]*\bLucy\b[^.!?]*\?)$/i); if(m){ const rest=L.text.slice(0,L.text.length-m[1].length).trim(); if(rest)L.text=rest; else S.pop(); S.push({type:'lucy',text:m[1],raw:m[1],typed:1}); } else if(!L.text)S.pop(); }
+  const L=S[S.length-1]; if(L){ L.text=L.text.replace(/\s*[([]?\s*(?:lucy|she)\s+barks?[^.!?)\]]*[.!)\]]*\s*$/i,'').trim(); const m=L.text.match(LUCYQ); if(m){ const rest=L.text.slice(0,L.text.length-m[1].length).trim(); if(rest)L.text=rest; else S.pop(); S.push({type:'lucy',text:m[1],raw:m[1],typed:1}); } else if(!L.text)S.pop(); }
   S.forEach(s=>{ s.head=s.type==='story'?headOf(s.raw,s.text):''; s.mood=s.type==='story'?moodOf(s.text):'news'; delete s.raw; });
   return out; }
 
@@ -42,8 +43,8 @@ function wordWeight(w){ const n=w.replace(/[^0-9]/g,'').length, l=w.replace(/[^A
   return 0.42+l*0.155; }
 function pauseAfter(w){ return /[.!?…]["”’)]*$/.test(w)?0.42:/[,;:–—]["”’)]*$/.test(w)?0.18:0; }
 const PER_W=0.285; // seconds for a word of weight 1 at news pace
-function segWords(text){ return text.split(/\s+/).filter(Boolean).map(w=>({w,wt:wordWeight(w),pa:pauseAfter(w)})); }
-function estWords(words,t0,rate){ let t=t0; const k=1/(rate||1); words.forEach(o=>{ o.t0=t; t+=o.wt*PER_W*k; o.t1=t; t+=o.pa*k; }); const l=words[words.length-1]; return l?l.t1:t0; }
+function segWords(text){ const L=[]; let at=0; const add=s=>{ if(L.length)s=s.replace(/^\s*[.,!?;:…]+(?=\s|$)/,''); for(const w of s.split(/\s+/))if(w)L.push({w,wt:wordWeight(w),pa:pauseAfter(w)}); }; for(const m of text.matchAll(CA)){ add(text.slice(at,m.index)); if(caKey(m[1]))L.push(caWord(m[1])); at=m.index+m[0].length; } add(text.slice(at)); return L; } // (a <catch phrase> is one word, see catch.js)
+function estWords(words,t0,rate){ let t=t0; const k=1/(rate||1); words.forEach(o=>{ if(o.ca){ t+=0.08; o.t0=t; t+=o.rec?o.len:o.len*k; o.t1=t; t+=0.12; return; } o.t0=t; t+=o.wt*PER_W*k; o.t1=t; t+=o.pa*k; }); const l=words[words.length-1]; return l?l.t1:t0; }
 
 // ---- matching the words to a recording: the pauses in the voice are matched to the ends of sentences and commas
 function voiceShape(buf){ const d=buf.getChannelData(0), sr=buf.sampleRate, hop=Math.round(sr*0.01), n=Math.floor(d.length/hop), e=new Float32Array(n); let mx=0;

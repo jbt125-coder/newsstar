@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=20/?v=21/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=21/?v=22/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -61,3 +61,7 @@ Lucy turns round on the side away from the guest when she hops up (`lucyTreat`),
 ## Lucy's costumes (`js/costumes.js`)
 
 `ep.pup` is `none`, `random` or a key of `PUPS`; `ep.pupC[key]` holds her two custom colors for that costume. `dressLucy(ep)` puts it on every Lucy (after `buildSet`, in the dressing-up window, at the start of a show). `random` takes a new one (`nextPup`, no repeats) each time a show starts. A costume's `build(w)` adds boxes to her moving parts: `w.H` head, `w.B` body, `w.T`/`w.A` are the colors, `w.TL` tail, `w.F` things on her chest and `w.C` a suit's chest (both hidden while she lies down, or they poke through her face). Nothing may cover her eyes or nose, except glasses, masks and the like. Flags: `tall` (no pats on the hat) and `back` (no back rubs). Check a new one asleep, sitting, dancing and rolling over.
+
+## Catch phrases (`js/catch.js`)
+
+`<Ho ho ho!>` in either script plays the player's own recording there while the voice waits, with a speech bubble (`caOver`) in place of captions. `segWords` makes it one word with `ca` (key), `len` and `rec` ({buf,len,env}, when recorded). `caGaps` opens the time for it inside a recorded voice (cut at its quietest spot); its clip goes in `TL.audio`, or in `TL.fx` as `say` with the iPhone voice, where it is its own item in `TL.sents` that `phoneTick` waits out. Not recorded: the iPhone voice reads it, other voices show a silent bubble, and Make video warns first (`caMiss`). It keeps its own speed whatever `ep.speed` is. The mouth follows its loudness (`caLoud`). Recordings (`CATCH`, IndexedDB key `catches`) are kept for every episode, found by their words without case or punctuation (`caKey`), at most 12 seconds, with effects (`CAFX`) applied by `caOut`. Use `noCa(text)` wherever script text is shown or matched, and `hasVoice(seg)` to ask if a part has anything to read.
