@@ -64,7 +64,7 @@ const GAG={
 const GAGS=Object.keys(GAG), gagName=k=>GAG[k].i+' '+GAG[k].n, gagsOn=ep=>GAGS.filter(k=>!(ep.gagOff||[]).includes(k));
 
 // drawn over the picture: the dark studio with everybody's eyes, and disco colors
-function gagOver(x,t){ const K=gagAt(t); if(!K)return; const a=t-K.t, d=K.end-K.t; if(K.k==='disco'&&a>0.45&&a<d-0.4){ x.fillStyle='hsla('+Math.floor(a*150)%360+',90%,50%,.13)'; x.fillRect(0,0,1080,1920); }
-  if(K.k!=='dark')return; const o=a<0.12?0.6:a<0.2?0.1:a<d-0.55?0.965:a<d-0.45?0.3:a<d-0.35?0.9:0; if(!o)return; x.fillStyle='rgba(2,3,8,'+o+')'; x.fillRect(0,0,1080,1920); if(o<0.8)return;
-  const eyes=(p,r,g,ph)=>{ const v=p.project(camera), X=(v.x+1)*540, Y=(1-v.y)*960, bl=((a+ph)*0.8)%1>0.9?0.12:1, lk=Math.sin(a*2.4+ph)*r*0.35; for(const s of [-1,1]){ x.fillStyle='#fff'; x.beginPath(); x.ellipse(X+s*g,Y,r,r*1.15*bl,0,0,7); x.fill(); if(bl===1){ x.fillStyle='#101420'; x.beginPath(); x.arc(X+s*g+lk,Y,r*0.48,0,7); x.fill(); } } };
+function gagOver(x,t){ const K=gagAt(t); if(!K)return; const a=t-K.t, d=K.end-K.t; if(K.k==='disco'&&a>0.45&&a<d-0.4){ x.fillStyle='hsla('+Math.floor(a*150)%360+',90%,50%,.13)'; fillAll(x); }
+  if(K.k!=='dark')return; const o=a<0.12?0.6:a<0.2?0.1:a<d-0.55?0.965:a<d-0.45?0.3:a<d-0.35?0.9:0; if(!o)return; x.fillStyle='rgba(2,3,8,'+o+')'; fillAll(x); if(o<0.8)return;
+  const eyes=(p,r,g,ph)=>{ const v=p.project(camera), X=PX(v), Y=PY(v), bl=((a+ph)*0.8)%1>0.9?0.12:1, lk=Math.sin(a*2.4+ph)*r*0.35; for(const s of [-1,1]){ x.fillStyle='#fff'; x.beginPath(); x.ellipse(X+s*g,Y,r,r*1.15*bl,0,0,7); x.fill(); if(bl===1){ x.fillStyle='#101420'; x.beginPath(); x.arc(X+s*g+lk,Y,r*0.48,0,7); x.fill(); } } };
   eyes(v3(0,1.62,0.1),34,42,0); if(SET.lucy&&a>0.7)eyes(v3(1.0,1.55,-0.7),22,27,0.4); if(a>1.2)eyes(v3(-0.95,2.5,-0.6),46,60,0.7); } // (and who is that third one?)

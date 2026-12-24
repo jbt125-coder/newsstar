@@ -11,7 +11,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - `js/timeline.js`: `buildTimeline(ep)` makes the whole plan `TL`: words, captions, pictures (`reveals`), camera `shots`, sounds `fx`, the surprises `gags`.
 - `js/gags.js`: the surprises (`GAG`): name, icon, sound, model (`make`), motion (`tick`) and what the anchor does (`who`). The first five are drawn by `gagTick` in `show.js`.
 - `js/interview.js`: the interview script (`parseInterview`, `splitInterview`), the guest's looks, the couch set (`buildCouch`, `IX` to the right of the desk), its plan (`planInterview` makes `TL.iv`), its cameras (`iv*`), the two people (`ivTick`), Lucy on the couch (`lucyIv`) and awake at the news (`playAt`, `lucyPlay`).
-- `js/show.js`: draws time `t` of the plan: `stage3D`, then `overlay` on the 1080x1920 layout, all into the `stage` canvas (preview and video are the same picture).
+- `js/show.js`: draws time `t` of the plan: `stage3D`, then `overlay` on the layout in `V` (see Screen shapes), all into the `stage` canvas (preview and video are the same picture).
 - `js/player.js`: play, pause, seek, the iPhone-voice clock and the video recorder.
 - `js/music.js`: the user's own songs (the list and files in IndexedDB, `songPrep` cuts out the piece the video needs, always at normal speed) and `stretchVoice`, the faster voice at the same pitch.
 - `js/app.js`: the page, saving (IndexedDB `newsstar`), photos, the teleprompter, save and share.
@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=16/?v=17/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=17/?v=18/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -43,3 +43,17 @@ Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fa
 ## Lucy's treat time (`js/treats.js`)
 
 `ep.treatN` (0 to 3) unscripted parts in the interview. `treatGaps` (called in `buildTimeline` before the parts are made) opens a gap after one of the guest's answers, moves every later word and take, and splits a single audio file at its quietest moment there. `treatPlan` (from `planInterview`) turns each into steps (`treatSteps`: show, tricks, feed or catch, joy) with sounds and cameras; `lucyTreat`, `treatFolk` and `treatOver` draw them. Petting and the hop to the floor keep clear of treats (`treatHoles`, `treatFree`). To add a treat: `TREATS` and `mkTreat` (only foods that are safe for dogs). To add a trick: `TRICKS`, a pose in `lucyTreat`, sounds in `treatPlan`. Tricks on the rug come before tricks on the couch, and `catch` is always last. No arm may cover Lucy's face.
+
+## Screen shapes (`V` in `js/show.js`)
+
+The preview fills the screen it's on and follows it when the phone is turned (`size()` / `fit()`); a saved video has the shape in `ep.shape` ('tall' or 'wide') and never changes while recording. The overlay is drawn on a sheet 1080 wide (tall, `V.oy` is the extra height above and below 9:16) or 1080 high (wide). Use `V.W`, `V.cx`, `V.cap`, `V.head`, `PX(v)` / `PY(v)` for a projected point and `fillAll(x)` for a full cover, never fixed 1080x1920 numbers. Camera shots are written for 9:16; `lens` and `WIDE_CAM` adapt them, and `buildWide` adds more studio on both sides for wide pictures. Check new things in 9:16, 9:19.5, 16:9 and 19.5:9.
+
+## Opening chat (`js/coldopen.js`)
+
+`ep.chat` (on by default). It runs on negative time, from `-TL.pre` to 0, so the plan never shifts: anything that uses the start of the show or its length must allow for `TL.pre`. `coldPick` chooses the camera person (`CREW`, built by `mkCrew`) and the jokes (`CHATS`, `{n}` is the costume) without repeats. The voices are mumbling sounds, no words. Lines must be short: they all share about 8 seconds.
+
+## Full screen (`js/fullscreen.js`)
+
+iPhone Safari only lets a `<video>` go full screen, so `fsPrime` feeds the `stage` canvas into one and `fsGo` makes that full screen; other browsers use the normal way on `#full`. If it fails, `fsHelp` explains the Home Screen way. This can only be tested on a real iPhone.
+
+Lucy turns round on the side away from the guest when she hops up (`lucyTreat`), or her nose sweeps into their arm.

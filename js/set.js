@@ -75,6 +75,14 @@ function mkBoom(){ const g=new THREE.Group(); put(g,3.4,0.05,0.05,lm('#2a2a30'),
 function mkUfo(P){ const g=new THREE.Group(); put(g,1.0,0.12,1.0,lm('#b8c0cc'),0,0,0); put(g,0.7,0.12,0.7,lm('#8a92a0'),0,-0.1,0); put(g,0.42,0.26,0.42,new THREE.MeshLambertMaterial({color:'#8affea',transparent:true,opacity:0.6}),0,0.18,0); put(g,0.16,0.2,0.16,cm('#5ad84a'),0,0.16,0); for(const s of [-1,1])put(g,0.05,0.06,0.02,cm('#101010'),s*0.045,0.2,0.085); g.userData.l=[]; for(let i=0;i<8;i++){ const a=i*Math.PI/4; g.userData.l.push(put(g,0.1,0.06,0.1,glow(i%2?P.b:P.d),Math.cos(a)*0.5,-0.02,Math.sin(a)*0.5)); } return g; }
 function mkChicken(){ const g=new THREE.Group(), W=cm('#fafaf4'); put(g,0.3,0.28,0.36,W,0,0.2,0); put(g,0.2,0.3,0.2,W,0,0.46,0.1); put(g,0.1,0.07,0.12,cm('#ffb020'),0,0.46,0.25); put(g,0.05,0.1,0.14,cm('#e02020'),0,0.65,0.1); put(g,0.06,0.09,0.04,cm('#e02020'),0,0.37,0.22); for(const s of [-1,1]){ put(g,0.02,0.05,0.05,cm('#101010'),s*0.105,0.52,0.14); put(g,0.04,0.18,0.26,cm('#e8e8e0'),s*0.17,0.22,-0.02); } return g; }
 
+// more of the studio on both sides, for a wide picture: the walls go on, with tall screens, lights and light strips on the floor
+function buildWide(S,ep,P,st){ const g=new THREE.Group(), iv=ep.mode&&ep.mode!=='news', R=iv?10:0, t=cvTex(256,768,(x,w,h)=>{ const q=x.createLinearGradient(0,0,0,h); q.addColorStop(0,P.a); q.addColorStop(1,P.c); x.fillStyle=q; x.fillRect(0,0,w,h); x.save(); x.globalAlpha=0.25; x.fillStyle=P.b; for(let i=0;i<9;i++){ x.beginPath(); x.moveTo(0,i*110); x.lineTo(w,i*110-150); x.lineTo(w,i*110-105); x.lineTo(0,i*110+45); x.fill(); } x.restore(); x.translate(w/2,h/2); x.rotate(-Math.PI/2); x.textAlign='center'; x.textBaseline='middle'; x.lineJoin='round'; const n=onScreen(ep,'tScreen').toUpperCase(); fitText(x,n,h*0.86,130,40); x.lineWidth=16; x.strokeStyle='rgba(0,0,0,.5)'; x.strokeText(n,0,0); x.fillStyle='#fff'; x.fillText(n,0,0); }); S.tex.push(t);
+  const m=new THREE.MeshBasicMaterial({map:t}), D=lm('#14161c'), wall=lm(shadeHex(P.c,1.12)), wallB=lm(shadeHex(P.a,0.55)), G=glow(P.b);
+  for(const [s,X] of [[-1,0],[1,R]]){ const w=new THREE.Group(); w.position.set(X+s*8.3,0,-2.3); w.rotation.y=-s*0.55; g.add(w); for(let i=-2;i<=2;i++){ put(w,1.12,10,0.2,i%2?wallB:wall,i*1.14,4,i%2?0.12:0); put(w,0.06,10,0.06,G,i*1.14+0.57,4,0.18); } }
+  for(const [s,X,far] of [[-1,0,1],[1,0,iv?0:1],...(iv?[[1,R,1]]:[])]){ const b=new THREE.Group(); b.position.set(X+s*3.95,0,-1.9); b.rotation.y=-s*0.3; g.add(b); put(b,1.16,3.3,0.14,D,0,1.75,0); put(b,1.24,3.38,0.05,G,0,1.75,-0.06); const p=new THREE.Mesh(new THREE.PlaneGeometry(1.0,3.1),m); p.position.set(0,1.75,0.08); b.add(p); put(b,1.5,0.1,0.7,D,0,0.05,0);
+    if(far){ const l=new THREE.Group(); l.position.set(X+s*5.35,0,-0.9); l.rotation.y=-s*0.7; g.add(l); put(l,0.07,3.0,0.07,D,0,1.5,0); for(const q of [-1,1])put(l,0.5,0.06,0.06,D,q*0.2,0.05,0).rotation.y=q*0.6; put(l,0.62,0.5,0.34,D,0,3.05,0).rotation.x=0.35; const e=put(l,0.5,0.38,0.03,glow('#fff4d0'),0,2.99,0.19); e.rotation.x=0.35; }
+    put(g,0.07,0.03,5,G,X+s*2.75,0.01,0.6); }
+  return g; }
 function killTree(g){ g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); }); }
 const SW=3.3, SH=2.3, SY=3.36; // the big screen
 function buildSet(ep){ if(SET){ scene.remove(SET.root); SET.drops.forEach(g=>g.traverse(o=>{ if(o.material&&o.material.map)o.material.map.dispose(); })); killTree(SET.root); SET.tex.forEach(t=>t.dispose()); }
@@ -98,6 +106,7 @@ function buildSet(ep){ if(SET){ scene.remove(SET.root); SET.drops.forEach(g=>g.t
   S.plain=add(cvTex(1024,714,(x,w,h)=>drawGraphic(x,w,h,P,'','news')));
   S.gfx=ep.segs.map(s=>s.type==='story'?{c:null,t:null,s}:null); S.pt=new Map();
   S.who=buildAnchor(ep); root.add(S.who.g); S.who.g.position.set(0,0.02,-0.08);
+  S.wide=buildWide(S,ep,P,st); root.add(S.wide);
   S.gags={}; // made when they're needed (gagModel)
   if(ep.mode&&ep.mode!=='news')buildCouch(S,ep,P,st);
   if(ep.lucy){ if(ep.lucyUp){ S.play=mkPlay(P); root.add(S.play); } S.bed=mkBed(P); S.bed.position.set(1.12,0,-1.0); root.add(S.bed); S.tex.push(S.bed.userData.t); S.lucy=mkLucy(); S.lucy.scale.setScalar(0.8); root.add(S.lucy); }
