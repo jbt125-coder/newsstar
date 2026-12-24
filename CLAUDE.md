@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=21/?v=22/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=22/?v=23/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -65,3 +65,9 @@ Lucy turns round on the side away from the guest when she hops up (`lucyTreat`),
 ## Catch phrases (`js/catch.js`)
 
 `<Ho ho ho!>` in either script plays the player's own recording there while the voice waits, with a speech bubble (`caOver`) in place of captions. `segWords` makes it one word with `ca` (key), `len` and `rec` ({buf,len,env}, when recorded). `caGaps` opens the time for it inside a recorded voice (cut at its quietest spot); its clip goes in `TL.audio`, or in `TL.fx` as `say` with the iPhone voice, where it is its own item in `TL.sents` that `phoneTick` waits out. Not recorded: the iPhone voice reads it, other voices show a silent bubble, and Make video warns first (`caMiss`). It keeps its own speed whatever `ep.speed` is. The mouth follows its loudness (`caLoud`). Recordings (`CATCH`, IndexedDB key `catches`) are kept for every episode, found by their words without case or punctuation (`caKey`), at most 12 seconds, with effects (`CAFX`) applied by `caOut`. Use `noCa(text)` wherever script text is shown or matched, and `hasVoice(seg)` to ask if a part has anything to read.
+
+## The corner prop and the treats you choose (`js/props.js`)
+
+`ep.prop` (`plant` by default, `none`, `random` or a key of `PROPS`) stands behind the interviewer. `setProp(ep)` puts it there (from `buildCouch`, the window `propOpen`, and at the start of a show, when `random` takes the next one); `propTick(t)` moves it. Host close-ups show only its right half, above the armchair. `ep.treatK` lists the treat for each treat time (`random` or a key of `TREATS`); random ones never repeat a chosen one.
+
+Flat things that lie on each other on the floor need tops at least 0.01 apart. At the same height they flicker as the camera moves (the couch carpet did, against the floor at y 0).
