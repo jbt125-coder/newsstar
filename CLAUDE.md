@@ -35,7 +35,11 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=15/?v=16/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=16/?v=17/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
+
+## Lucy's treat time (`js/treats.js`)
+
+`ep.treatN` (0 to 3) unscripted parts in the interview. `treatGaps` (called in `buildTimeline` before the parts are made) opens a gap after one of the guest's answers, moves every later word and take, and splits a single audio file at its quietest moment there. `treatPlan` (from `planInterview`) turns each into steps (`treatSteps`: show, tricks, feed or catch, joy) with sounds and cameras; `lucyTreat`, `treatFolk` and `treatOver` draw them. Petting and the hop to the floor keep clear of treats (`treatHoles`, `treatFree`). To add a treat: `TREATS` and `mkTreat` (only foods that are safe for dogs). To add a trick: `TRICKS`, a pose in `lucyTreat`, sounds in `treatPlan`. Tricks on the rug come before tricks on the couch, and `catch` is always last. No arm may cover Lucy's face.
