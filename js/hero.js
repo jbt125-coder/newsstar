@@ -13,14 +13,14 @@ const LOOK0={skin:'#e0b08a',eyes:'#2a4a8a',hair:'short',hairC:'#3b2a1a',top:'tee
 const ARMOR_OPTS=[['none','None'],['leather','Leather'],['iron','Iron'],['gold','Gold'],['diamond','Diamond']];
 const LOOK_OPTS={
   hair:[['short','Short'],['long','Long'],['ponytail','Ponytail'],['bun','Bun'],['braids','Braids'],['spiky','Spiky'],['curly','Big curly'],['mohawk','Mohawk'],['buzz','Buzz cut'],['bald','Bald']],
-  top:[['tee','T-shirt'],['long','Long sleeves'],['tank','Tank top'],['hoodie','Hoodie'],['stripes','Stripes'],['jacket','Jacket'],['flannel','Flannel shirt'],['aloha','🌺 Hawaiian shirt'],['vest','🤠 Shirt & vest'],['duster','🤠 Long duster coat'],['vikingsix','🛡️ Viking 6-pack (shirt off)'],['sjuni','🚀 Starship uniform']],
+  top:[['tee','T-shirt'],['long','Long sleeves'],['tank','Tank top'],['hoodie','Hoodie'],['stripes','Stripes'],['jacket','Jacket'],['flannel','Flannel shirt'],['aloha','🌺 Hawaiian shirt'],['vest','🤠 Shirt & vest'],['duster','🤠 Long duster coat'],['vikingsix','🛡️ Viking 6-pack (shirt off)'],['sjuni','🚀 Starship uniform'],['santa','🎅 Santa coat']],
   bottom:[['pants','Pants'],['jeans','Jeans'],['shorts','Shorts'],['skirt','Skirt'],['dress','Dress'],['wraps','🧶 Wool trousers + leg wraps'],['lkilt','Leather kilt'],['lshorts','Leather shorts']],
   shoes:[['shoes','Shoes'],['sneakers','Sneakers'],['boots','Boots'],['cowboy','Cowboy boots'],['spurs','Boots with spurs'],['bare','Barefoot']],
   helm:ARMOR_OPTS, chest:ARMOR_OPTS, legs:ARMOR_OPTS, boots:ARMOR_OPTS,
   cape:[['none','No cape'],['plain','Plain cape'],['symbol','Cape with a symbol']],
   sym:[['star','⭐ Star'],['heart','❤️ Heart'],['bolt','⚡ Lightning'],['diamond','💎 Diamond'],['moon','🌙 Moon'],['skull','💀 Skull'],['crown','👑 Crown'],['b','🅱️ Letter B']],
   hatSym:[['skull','☠️ Skull & crossbones'],['anchor','⚓ Anchor'],['star','⭐ Star'],['heart','❤️ Heart'],['crown','👑 Crown'],['bolt','⚡ Lightning'],['none','No symbol']],
-  hat:[['none','None'],['cap','Cap'],['pirate','Pirate hat'],['beanie','Beanie'],['tophat','Top hat'],['crown','Crown'],['wizard','Wizard hat'],['cowboy','Cowboy hat'],['headband','Headband']],
+  hat:[['none','None'],['cap','Cap'],['pirate','Pirate hat'],['beanie','Beanie'],['tophat','Top hat'],['crown','Crown'],['wizard','Wizard hat'],['cowboy','Cowboy hat'],['headband','Headband'],['santa','🎅 Santa hat']],
   glasses:[['none','None'],['round','Round'],['shades','Sunglasses'],['goggles','Goggles'],['party','Party glasses']],
   back:[['none','None'],['backpack','Backpack'],['wings','Angel wings'],['dragon','Dragon wings'],['jetpack','Jetpack'],['quiver','Arrow quiver']],
   beard:[['none','None'],['mustache','Mustache'],['stubble','Stubble'],['short','Short beard'],['full','Full beard'],['long','Long beard']],
@@ -126,10 +126,10 @@ function dressRig(R,L){
   if(hs('mohawk'))put(Hd,0.1,0.16,0.44,hc,0,0.54,0.02);
   const hatY=0.46+(hs('curly')?0.08:hs('bun')||hs('mohawk')?0.03:0);
   // top
-  const sleeve=!dress&&(L.top==='long'||L.top==='hoodie'||L.top==='jacket'||L.top==='flannel'||L.top==='sjuni'||L.top==='duster'), tee=!dress&&(L.top==='tee'||L.top==='stripes'||L.top==='aloha');
+  const sleeve=!dress&&(L.top==='long'||L.top==='hoodie'||L.top==='jacket'||L.top==='flannel'||L.top==='sjuni'||L.top==='duster'||L.top==='santa'), tee=!dress&&(L.top==='tee'||L.top==='stripes'||L.top==='aloha');
   put(T,0.5,0.72,0.26,topM,0,1.08,0);
   for(const A of [R.armL,R.armR]){
-    if(sleeve){ put(A,0.22,0.56,0.22,topM,0,-0.28); put(A,0.22,0.14,0.22,sk,0,-0.63); }
+    if(sleeve){ put(A,0.22,0.56,0.22,topM,0,-0.28); put(A,0.22,0.14,0.22,L.top==='santa'?cm('#1c1c22'):sk,0,-0.63); } // (Santa wears gloves)
     else if(!dress&&L.top==='vest'){ put(A,0.22,0.56,0.22,cm('#efe8d8'),0,-0.28); put(A,0.22,0.14,0.22,sk,0,-0.63); } // a white shirt under the vest
     else if(tee){ put(A,0.24,0.26,0.24,topM,0,-0.13); put(A,0.22,0.44,0.22,sk,0,-0.48); }
     else if(dress){ put(A,0.26,0.18,0.26,topM,0,-0.09); put(A,0.22,0.52,0.22,sk,0,-0.44); }
@@ -144,6 +144,9 @@ function dressRig(R,L){
   if(!dress&&L.top==='vest'){ const wh=cm('#efe8d8'); put(T,0.16,0.7,0.02,wh,0,1.08,-0.131); put(T,0.5,0.1,0.27,wh,0,1.4,0); for(const y of [1.24,1.06,0.9])put(T,0.04,0.04,0.02,cm('#d8a830'),0.1,y,-0.136); } // vest over a white shirt
   if(!dress&&L.top==='duster'){ put(T,0.14,0.7,0.02,cm('#efe8d8'),0,1.08,-0.131); for(const sx of [-1,1]){ const l=put(T,0.07,0.36,0.03,topD,sx*0.1,1.24,-0.138); l.rotation.z=sx*0.25; put(T,0.03,0.5,0.28,topM,sx*0.265,0.48,0.02); }
     put(T,0.52,0.62,0.03,topM,0,0.44,0.145); put(T,0.54,0.06,0.3,topD,0,1.42,0); } // a long coat: lapels, side panels and the tails behind
+  if(!dress&&L.top==='santa'){ const fur=cm('#f8f8f4'), blk=cm('#1c1c22'), gd=cm('#f2c230','#3a2800'); put(T,0.54,0.5,0.34,topM,0,0.96,-0.02); put(T,0.44,0.34,0.08,topM,0,0.95,-0.21); // a round belly, white fur down the front, a big belt, a short coat tail, cuffs and gloves
+    put(T,0.1,0.24,0.02,fur,0,1.31,-0.137); put(T,0.1,0.34,0.02,fur,0,0.97,-0.257); put(T,0.5,0.09,0.32,fur,0,1.42,0); put(T,0.56,0.09,0.36,blk,0,0.86,-0.02); put(T,0.46,0.09,0.03,blk,0,0.86,-0.25); put(T,0.17,0.15,0.03,gd,0,0.86,-0.27); put(T,0.09,0.07,0.02,blk,0,0.86,-0.282); put(T,0.57,0.08,0.37,fur,0,0.7,-0.02);
+    for(const A of [R.armL,R.armR])put(A,0.24,0.08,0.24,fur,0,-0.51); }
   if(!dress&&L.top==='jacket'){ put(T,0.16,0.68,0.02,cm('#f4f0e6'),0,1.08,-0.131); for(const sx of [-1,1])put(T,0.08,0.1,0.03,topD,sx*0.1,1.4,-0.135); }
   // legs and shoes
   const bm2=L.bottom==='jeans'?denimTex(L.bottomC):cm(L.bottomC), bare=L.bottom==='skirt'||dress;
@@ -191,6 +194,7 @@ function dressRig(R,L){
     for(const [x,z] of [[-0.21,-0.23],[0,-0.23],[0.21,-0.23],[-0.21,0.23],[0.21,0.23],[-0.23,0],[0.23,0]])put(Hd,0.06,0.08,0.06,gold,x,y+0.1,z); put(Hd,0.08,0.06,0.02,hk,0,y,-0.252); }
   else if(L.hat==='wizard'){ put(Hd,0.66,0.03,0.66,hk,0,hatY+0.01,0); const c=new THREE.Mesh(new THREE.ConeGeometry(0.3,0.72,4),hk); c.position.set(0,hatY+0.38,0.03); c.rotation.set(-0.12,Math.PI/4,0); Hd.userData.d.add(c); put(Hd,0.08,0.08,0.02,gold,0.08,hatY+0.2,-0.2); }
   else if(L.hat==='cowboy'){ put(Hd,0.8,0.03,0.8,hk,0,hatY+0.01,0); put(Hd,0.44,0.22,0.44,hk,0,hatY+0.12,0); put(Hd,0.45,0.05,0.45,hkD,0,hatY+0.05,0); for(const sx of [-1,1])put(Hd,0.08,0.05,0.8,hk,sx*0.37,hatY+0.05,0); }
+  else if(L.hat==='santa'){ const fur=cm('#f8f8f4'), q=Math.sign(R.armR.position.x)||1; put(Hd,0.54,0.12,0.54,fur,0,hatY+0.01,0); put(Hd,0.46,0.12,0.46,hk,0,hatY+0.12,0); put(Hd,0.38,0.11,0.38,hk,q*0.03,hatY+0.23,0.01); put(Hd,0.3,0.1,0.3,hk,q*0.08,hatY+0.33,0.02); put(Hd,0.26,0.1,0.2,hk,q*0.17,hatY+0.39,0.03); put(Hd,0.13,0.26,0.15,hk,q*0.31,hatY+0.29,0.03); put(Hd,0.15,0.15,0.15,fur,q*0.33,hatY+0.1,0.03); } // the tip flops over to the right hand's side, away from Lucy
   else if(L.hat==='headband'){ put(Hd,0.48,0.06,0.48,hk,0,0.37,0); put(Hd,0.06,0.16,0.04,hk,0.06,0.3,0.26); }
   // glasses sit just in front of the eyes
   const gz=-0.238, ey=0.2, blk=cm('#18181c');
