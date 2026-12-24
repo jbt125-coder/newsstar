@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=22/?v=23/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=23/?v=24/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -71,3 +71,5 @@ Lucy turns round on the side away from the guest when she hops up (`lucyTreat`),
 `ep.prop` (`plant` by default, `none`, `random` or a key of `PROPS`) stands behind the interviewer. `setProp(ep)` puts it there (from `buildCouch`, the window `propOpen`, and at the start of a show, when `random` takes the next one); `propTick(t)` moves it. Host close-ups show only its right half, above the armchair. `ep.treatK` lists the treat for each treat time (`random` or a key of `TREATS`); random ones never repeat a chosen one.
 
 Flat things that lie on each other on the floor need tops at least 0.01 apart. At the same height they flicker as the camera moves (the couch carpet did, against the floor at y 0).
+
+The Christmas tree prop (`js/tree.js`) grows during the interview: scrawny until the guest sits down, then nice, then magnificent, then more gifts in every shot that shows it (`treeShots` tests each camera), changing only on cuts. `treeEnd` adds a last shot of `TREE_END` seconds (`ivtree`) where the rest of the gifts pile up; `TL.hasTree` says the plan has it. In the upright picture `treeLook` moves the couch cameras so the tree is in view. `treeAt(t)` is worked out from the time alone, so seeking works. Bake many small boxes into one mesh with `treeBake` to keep phones fast.

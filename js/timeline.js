@@ -49,4 +49,4 @@ function buildTimeline(ep){ const S=ep.segs, st=ep.style, r=mulberry32(st.seed^0
   // sounds at the start of each part
   G.forEach((g,k)=>{ if(k&&g.type!=='lucy'&&!(TL.iv&&g.t0>=TL.iv.t0)){ TL.fx.push({t:g.t0-0.2,k:'whoosh'}); TL.fx.push({t:g.t0+0.02,k:'hit'}); } if(g.type==='story'&&g.mood!=='news')TL.fx.push({t:g.t0+0.1,k:g.mood}); });
   const O=G.filter(g=>g.type==='outro').pop()||G.filter(g=>g.type==='talk'&&g.who==='host').pop(); if(O){ const f=O.words.find(o=>/^(follow|subscribe)/i.test(o.w)), m=O.words.find(o=>/^comment/i.test(o.w)); TL.follow=f?f.t0:null; TL.comment=m?m.t0:null; for(const t of [TL.follow,TL.comment])if(t!=null)TL.fx.push({t,k:'pop'}); }
-  TL.fx.sort((a,b)=>a.t-b.t); return TL; }
+  treeEnd(TL,ep,G); TL.fx.sort((a,b)=>a.t-b.t); return TL; }
