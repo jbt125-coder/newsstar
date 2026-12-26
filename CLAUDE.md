@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=24/?v=25/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=25/?v=26/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -80,3 +80,8 @@ The Christmas tree prop (`js/tree.js`) grows during the interview: scrawny until
 - `ep.enter` (`none` or a key of `ENTER_SONGS`): `enterGap` stops the talking for `ENTER` seconds between the host's introduction and the guest's first line (`openGap` in `treats.js`, shared with the treats, also cuts a one-file recording in two). `TL.enter` says when. `enterWalk` walks the guest in, camera `iventer`. The song is an SFX (`enter`); `enterResume` plays the rest of it after a pause or a seek. A new song is a function `(t0, from, beats)` of at most 8.6 seconds in `ENTER_SONGS`. If the guest speaks first there's no entrance.
 - The prop `sarco` opens in stages 0 to 5 (`sarcShots`, `sarcAt`), changing only on cuts, like the tree. `growEnd` (tree.js) gives both their last shot, and `TL.grow` says which one the plan has. In the last shot the mummy climbs out, dances and takes a selfie (`TL.selfie`).
 - `ivTitle` (app.js): one title line above a pasted interview becomes the show's name, the headline and the guest's name.
+
+## Keeping up with the iPhone's voice (`phoneTick` in player.js)
+
+- The iPhone's voice can't be put on the sound clock, and many voices never say which word they're on. `PACE` (localStorage `newsstar_pace`) learns each voice's real speed and start delay from every line. The show's clock then runs a little faster or slower to stay level with the voice: never freeze it for the voice or jump it at a word, since the whole picture moves with it.
+- `fine3` (show.js): a phone that can't keep up even at 30 pictures a second draws the 3D smaller, never while recording.

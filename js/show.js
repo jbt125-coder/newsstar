@@ -8,7 +8,8 @@ const PX=v=>(v.x+1)/2*V.W, PY=v=>(1-v.y)/2*V.H-V.oy, fillAll=x=>x.fillRect(0,-V.
 // a wide picture zooms in and shows more to the sides; a picture taller than 9:16 keeps its width and shows more above and below
 const WIDE_CAM={title:[0.7,0],wide:[0.7,0],crane:[0.72,0],push:[0.72,0],orbit:[0.7,0],screen:[0.74,0],close:[0.8,0.02],low:[0.8,0],side:[0.78,0],lucy:[0.72,-0.15],gag:[0.74,0],ivwide:[0.66,0.12],ivpan:[0.68,0.05],ivtwo:[0.66,0.1],ivgive:[0.66,0.1],ivtitle:[0.66,0.1],ivbark:[0.82,-0.22],ivtree:[0.62,0.05]};
 const lens=(k,f)=>V.wide?f*(WIDE_CAM[k]||[0.76,0.05])[0]:V.oy>0?2*Math.atan(Math.tan(f*Math.PI/360)*V.H/1920)*180/Math.PI:f;
-function stageSize(w,h){ viewSet(w,h); if(!renderer){ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); renderer.setPixelRatio(1); } if(stage.width!==w||stage.height!==h){ stage.width=w; stage.height=h; } renderer.setSize(w,h,false); }
+let fine3=1; // how finely the 3D is drawn (1: full size); a slow phone gets less, see showTick
+function stageSize(w,h){ viewSet(w,h); if(!renderer){ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); renderer.setPixelRatio(1); } if(stage.width!==w||stage.height!==h){ stage.width=w; stage.height=h; } renderer.setSize(Math.round(w*fine3),Math.round(h*fine3),false); }
 const at=(L,t)=>{ let o=null; for(const x of L)if(x.t<=t)o=x; else break; return o; };
 const CAM={ // u: seconds into the shot, d: how long it is, s: which side. Each gives [camera position, what it looks at, field of view]
   wide:(u,d,s)=>[v3(s*0.25-s*u*0.05,2.15,7.4-u*0.12),v3(0,2.12,0),42],
