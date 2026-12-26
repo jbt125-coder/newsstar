@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=23/?v=24/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=24/?v=25/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -73,3 +73,10 @@ Lucy turns round on the side away from the guest when she hops up (`lucyTreat`),
 Flat things that lie on each other on the floor need tops at least 0.01 apart. At the same height they flicker as the camera moves (the couch carpet did, against the floor at y 0).
 
 The Christmas tree prop (`js/tree.js`) grows during the interview: scrawny until the guest sits down, then nice, then magnificent, then more gifts in every shot that shows it (`treeShots` tests each camera), changing only on cuts. `treeEnd` adds a last shot of `TREE_END` seconds (`ivtree`) where the rest of the gifts pile up; `TL.hasTree` says the plan has it. In the upright picture `treeLook` moves the couch cameras so the tree is in view. `treeAt(t)` is worked out from the time alone, so seeking works. Bake many small boxes into one mesh with `treeBake` to keep phones fast.
+
+## Cleopatra, the entrance song and the sarcophagus (`js/egypt.js`)
+
+- Look pieces made for her (in `hero.js`, marked 🏺): hair `egypt`, hats `cobra` and `nemes`, bottom `gown` (counts as a dress), glasses `kohl`, neck `collar`, shoes `sandals`. The guest preset is in `GUESTS`.
+- `ep.enter` (`none` or a key of `ENTER_SONGS`): `enterGap` stops the talking for `ENTER` seconds between the host's introduction and the guest's first line (`openGap` in `treats.js`, shared with the treats, also cuts a one-file recording in two). `TL.enter` says when. `enterWalk` walks the guest in, camera `iventer`. The song is an SFX (`enter`); `enterResume` plays the rest of it after a pause or a seek. A new song is a function `(t0, from, beats)` of at most 8.6 seconds in `ENTER_SONGS`. If the guest speaks first there's no entrance.
+- The prop `sarco` opens in stages 0 to 5 (`sarcShots`, `sarcAt`), changing only on cuts, like the tree. `growEnd` (tree.js) gives both their last shot, and `TL.grow` says which one the plan has. In the last shot the mummy climbs out, dances and takes a selfie (`TL.selfie`).
+- `ivTitle` (app.js): one title line above a pasted interview becomes the show's name, the headline and the guest's name.

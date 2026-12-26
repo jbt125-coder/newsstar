@@ -45,12 +45,14 @@ function treeMake(c){ const A=c.g(0,0,0), B=c.g(0,0,0), M=c.g(0,0,0);
 // with the tree there, an upright picture leans toward it, or it would be off the edge
 function treeLook(k,C){ if(V.wide)return C; const q={ivhost:[-0.2,0.25],ivwide:[-0.27,2.0],ivtwo:[-0.25,2.3]}[k]; if(q){ C[0].x+=q[0]; C[1].x+=q[0]; C[0].z+=q[1]; } return C; }
 const treeCam=new THREE.PerspectiveCamera(42,1,0.1,80);
-function treeShots(){ if(TL.tree&&TL.tree.wide===V.wide)return TL.tree; const L=TL.shots.filter(s=>{ if(s.t<TL.iv.mid-0.05||!CAM[s.k])return false; if(s.k==='ivtree')return true; const C=treeLook(s.k,CAM[s.k]((s.end-s.t)/2,s.end-s.t,s.sd)); treeCam.fov=lens(s.k,C[2]); treeCam.aspect=V.W/V.H; treeCam.updateProjectionMatrix(); treeCam.position.copy(C[0]); treeCam.lookAt(C[1]); treeCam.updateMatrixWorld(true); const p=v3(IX+PROPS.tree[2][0]+0.12,1.35,PROPS.tree[2][1]+0.2).project(treeCam); return Math.abs(p.x)<0.97&&Math.abs(p.y)<1&&p.z<1; });
+function treeShots(){ if(TL.tree&&TL.tree.wide===V.wide)return TL.tree; const L=growSee(PROPS.tree[2][0]+0.12,1.35,PROPS.tree[2][1]+0.2);
   const o=L.filter(s=>s.t<TL.iv.seat-0.5).length, m=L.length-o, z=o?1:2, S=L.map((s,q)=>{ if(q<o)return {t:s.t,k:0,g:0}; const i=q-o, last=i===m-1; return {t:s.t,k:last&&m<4?2:Math.min(2,i+(o?1:0)),g:last?1:i<z?0:0.12+0.5*(i-z)/Math.max(1,m-2-z)}; }); // (it stays scrawny until the guest sits down, since the guest walks past it)
   return TL.tree={wide:V.wide,S}; }
 function treeAt(t){ if(treeIdle||!TL||!TL.iv){ const u=idleAt==='prop'?(t/2.2)%6:5, i=Math.floor(u); return {k:Math.min(2,i),g0:[0,0,0,0,0.3,1][i],g1:[0,0,0,0.3,1,1][i],a:(u-i)*2.2,fresh:i<3}; } const S=treeShots().S; let i=-1; while(i+1<S.length&&S[i+1].t<=t)i++; if(i<0)return {k:0,g0:0,g1:0,a:9}; const p=S[i-1]; return {k:S[i].k,g0:p?p.g:0,g1:S[i].g,a:t-S[i].t,fresh:!p||p.k!==S[i].k}; }
 let treeIdle=false;
-// the last look: the camera pulls over to the tree while the rest of the gifts pile up (called at the end of buildTimeline)
+// the last look: the camera pulls over to the tree while the rest of the gifts pile up (called at the end of buildTimeline). The sarcophagus (egypt.js) ends the same way.
+// TL.grow is `tree` or `sarco` when the plan has one of them
 CAM.ivtree=(u,d)=>[v3(IX-0.75-0.25*ease(u/d),1.95,8.0-0.7*ease(u/d)),v3(IX-1.2,1.42,-0.3),44];
-function treeEnd(TL,ep,G){ TL.hasTree=!!TL.iv&&propKey(ep)==='tree'; if(!TL.hasTree)return; const t=TL.dur-0.3, L=TL.shots.filter(s=>s.t<t), z=L[L.length-1]; if(z)z.end=Math.min(z.end,t); TL.dur=t+TREE_END; L.push({t,end:TL.dur,k:'ivtree',sd:1,s:G[G.length-1].i}); TL.shots=L; G[G.length-1].end=TL.dur; TL.fx.push({t:t+0.1,k:'jingle'}); for(let i=0;i<7;i++)TL.fx.push({t:t+0.35+i*0.25,k:'pop'}); }
+const growOf=ep=>{ const k=propKey(ep); return k==='tree'||k==='sarco'?k:''; };
+function growEnd(TL,ep,G){ TL.grow=TL.iv?growOf(ep):''; if(!TL.grow)return; const t=TL.dur-0.3, L=TL.shots.filter(s=>s.t<t), z=L[L.length-1]; if(z)z.end=Math.min(z.end,t); TL.dur=t+(TL.grow==='tree'?TREE_END:SARC_END); L.push({t,end:TL.dur,k:'ivtree',sd:1,s:G[G.length-1].i}); TL.shots=L; G[G.length-1].end=TL.dur; if(TL.grow==='sarco'){ sarcEnd(TL,t); return; } TL.fx.push({t:t+0.1,k:'jingle'}); for(let i=0;i<7;i++)TL.fx.push({t:t+0.35+i*0.25,k:'pop'}); }
 SFX.jingle=t=>{ for(let i=0;i<14;i++){ const u=t+i*0.17; for(const f of [2637,3520,4186])osc('sine',f*(1+(i%2)*0.012),0,u,0.16,i%2?0.022:0.04,sfxG); nz(8000,7000,3,u,0.05,0.07,sfxG,'highpass'); } [72,76,79,84,88].forEach((n,i)=>osc('triangle',mf(n),0,t+0.3+i*0.14,0.7,0.09,sfxG)); };
