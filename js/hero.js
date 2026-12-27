@@ -12,7 +12,7 @@ const LOOK0={skin:'#e0b08a',eyes:'#2a4a8a',hair:'short',hairC:'#3b2a1a',top:'tee
   helm:'none',chest:'none',legs:'none',boots:'none',cape:'none',capeC:'#c0282e',sym:'star',symC:'#ffd84a',hat:'none',hatC:'#d8202a',hatSym:'skull',hatSymC:'#f4f2ee',hatBand:'#c8202a',glasses:'none',back:'none',backC:'#6b4a2a',beard:'none',belt:'none',neck:'none',neckC:'#c8202a',pips:'0'};
 const ARMOR_OPTS=[['none','None'],['leather','Leather'],['iron','Iron'],['gold','Gold'],['diamond','Diamond']];
 const LOOK_OPTS={
-  hair:[['short','Short'],['long','Long'],['ponytail','Ponytail'],['bun','Bun'],['braids','Braids'],['spiky','Spiky'],['curly','Big curly'],['mohawk','Mohawk'],['buzz','Buzz cut'],['bald','Bald'],['egypt','🏺 Egyptian, with gold beads'],['updo','👒 1950s, pinned up']],
+  hair:[['short','Short'],['long','Long'],['shoulder','Shoulder length'],['ponytail','Ponytail'],['bun','Bun'],['braids','Braids'],['spiky','Spiky'],['curly','Big curly'],['mohawk','Mohawk'],['buzz','Buzz cut'],['bald','Bald'],['egypt','🏺 Egyptian, with gold beads'],['updo','👒 1950s, pinned up']],
   top:[['tee','T-shirt'],['long','Long sleeves'],['tank','Tank top'],['hoodie','Hoodie'],['stripes','Stripes'],['jacket','Jacket'],['flannel','Flannel shirt'],['aloha','🌺 Hawaiian shirt'],['vest','🤠 Shirt & vest'],['duster','🤠 Long duster coat'],['vikingsix','🛡️ Viking 6-pack (shirt off)'],['sjuni','🚀 Starship uniform'],['santa','🎅 Santa coat'],['coat50','👒 1950s coat']],
   bottom:[['pants','Pants'],['jeans','Jeans'],['shorts','Shorts'],['skirt','Skirt'],['dress','Dress'],['gown','🏺 Egyptian gown'],['wraps','🧶 Wool trousers + leg wraps'],['lkilt','Leather kilt'],['lshorts','Leather shorts']],
   shoes:[['shoes','Shoes'],['sneakers','Sneakers'],['boots','Boots'],['cowboy','Cowboy boots'],['spurs','Boots with spurs'],['bare','Barefoot'],['sandals','🏺 Gold sandals']],
@@ -40,7 +40,7 @@ function makeRig(root){ // joints: hips for each leg, shoulders, neck, and the t
   const j=(x,y)=>{ const g=new THREE.Group(); g.position.set(x,y,0); root.add(g); const d=new THREE.Group(); g.add(d); g.userData.d=d; return g; };
   return {root,legL:j(-0.125,0.72),legR:j(0.125,0.72),armL:j(-0.37,1.42),armR:j(0.37,1.42),torso:j(0,0),head:j(0,1.44),cape:null,wings:[],jet:null,t:Math.random()*9}; }
 // the head's six faces: +x side, -x side, top, bottom, back, face. The +x side runs back-to-front, the -x side front-to-back
-function headMats(L){ const S=L.skin, H=L.hairC, st=L.hair, none=st==='bald', mo=st==='mohawk', buzz=st==='buzz', longH=st==='egypt'||st==='long'||st==='curly'||st==='braids';
+function headMats(L){ const S=L.skin, H=L.hairC, st=L.hair, none=st==='bald', mo=st==='mohawk', buzz=st==='buzz', longH=st==='egypt'||st==='long'||st==='shoulder'||st==='curly'||st==='braids';
   const pix=fn=>{ const c=document.createElement('canvas'); c.width=c.height=8; const x=c.getContext('2d'); x.fillStyle=S; x.fillRect(0,0,8,8); fn(x); return ownMat(new THREE.CanvasTexture(c)); };
   const hairF=(x,a,b,w,h)=>{ x.fillStyle=H; x.fillRect(a,b,w,h); };
   const side=back=>pix(x=>{ const bc=back<0?0:5; // the back three columns
@@ -119,6 +119,7 @@ function dressRig0(R,L){
   { const fp=new THREE.Mesh(new THREE.PlaneGeometry(0.462,0.462),new THREE.MeshLambertMaterial({transparent:true,alphaTest:0.5})); fp.position.set(0,0.23,-0.2312); fp.rotation.y=Math.PI; fp.visible=false; Hd.userData.d.add(fp); R.faceP=fp; R.faceL=L; R.faceK=''; } // an expression, when there is one (setFace)
   const hc=cm(L.hairC), hs=st=>L.hair===st;
   if(hs('long'))put(Hd,0.48,0.62,0.08,hc,0,0.12,0.25);
+  if(hs('shoulder')){ put(Hd,0.52,0.06,0.5,hc,0,0.465,0.01); put(Hd,0.52,0.56,0.09,hc,0,0.2,0.25); for(const sx of [-1,1]){ put(Hd,0.06,0.52,0.3,hc,sx*0.252,0.22,0.1); put(Hd,0.07,0.1,0.32,cm(shadeHex(L.hairC,0.85)),sx*0.256,-0.03,0.1); } }
   if(hs('ponytail')){ put(Hd,0.16,0.14,0.1,cm(shadeHex(L.hairC,0.7)),0,0.33,0.27); const p=put(Hd,0.13,0.44,0.11,hc,0,0.1,0.32); p.rotation.x=0.22; }
   if(hs('bun'))put(Hd,0.22,0.2,0.22,hc,0,0.5,0.12);
   if(hs('braids'))for(const sx of [-1,1]){ put(Hd,0.1,0.52,0.1,hc,sx*0.17,0.0,0.2); put(Hd,0.12,0.06,0.12,cm(shadeHex(L.hairC,0.6)),sx*0.17,-0.24,0.2); }

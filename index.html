@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1020">
 <title>NewsStar</title>
-<link rel="stylesheet" href="css/app.css?v=28">
+<link rel="stylesheet" href="css/app.css?v=29">
 </head>
 <body>
 <header><h1>📰 News<span>Star</span></h1><button id="bNew" class="small">New episode</button></header>
@@ -35,6 +35,7 @@
       <div class="grid"><label>Guest's name<input id="iGName" maxlength="28" autocomplete="off"></label><label>Who they are<input id="iGTitle" maxlength="36" autocomplete="off" placeholder="Explorer and builder"></label></div>
       <label>🎵 The guest's entrance song<select id="iEnter"></select></label><p class="hint">It plays after your introduction, while the guest walks in and sits down.</p><div class="lab">🦴 Lucy's treat time</div><div class="seg" id="gTreat"><button data-v="0">Off</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div><div class="grid" id="treatPick"></div><p class="hint" id="treatHint"></p></div>
     <div id="lgBox" hidden><div class="lab">Segment</div><div class="seg" id="gLgKind"><button data-v="reddit">💬 Reddit stories</button><button data-v="couple">💞 Couples therapy</button></div>
+      <div class="grid"><label>Guest 1<select id="iLgC1"></select></label><label>Guest 2<select id="iLgC2"></select></label></div><p class="hint" id="lgWho" style="white-space:pre-line"></p>
       <div class="row"><button id="bLg1"></button><button id="bLg2"></button></div>
       <div class="lab">Script</div><textarea id="iLg" rows="11" placeholder="Story: The title of the first story&#10;&#10;Host: Welcome back!&#10;&#10;Guest 1: Hi!&#10;&#10;Guest 2: Hello!&#10;&#10;[Lucy Snack Time]"></textarea><p class="hint">Put Host:, Guest 1: or Guest 2: before each line.</p><p class="hint" id="lgHint"></p>
       <div class="row"><button id="bLgPaste">📋 Paste</button><button id="bLgSample">Try the sample</button></div>
@@ -70,8 +71,8 @@
 <div id="full" hidden><div id="fullStage"></div><div id="ctl"><button id="cPause">⏸</button><input id="cSeek" type="range" min="0" max="1000" value="0"><button id="cShuf">🎲</button><button id="cX">✕</button></div><button id="bFs" hidden>⛶ <span>Full screen</span></button><div id="recBadge" hidden></div><div id="count" hidden></div></div>
 <div id="modal" hidden><div id="mbox"></div></div><div id="toast"></div>
 <input id="fPhotos" type="file" accept="image/*" multiple hidden><input id="fAudio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.aac,.ogg" hidden><input id="fCatch" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.aac,.ogg" hidden><input id="fSong" type="file" accept="audio/*,video/mp4,video/quicktime,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple hidden>
-<script src="lib/three.min.js?v=28"></script>
-<script src="js/hero.js?v=28"></script><script src="js/script.js?v=28"></script><script src="js/bark.js?v=28"></script><script src="js/sound.js?v=28"></script><script src="js/looks.js?v=28"></script><script src="js/music.js?v=28"></script><script src="js/catch.js?v=28"></script>
-<script src="js/set.js?v=28"></script><script src="js/gags.js?v=28"></script><script src="js/timeline.js?v=28"></script><script src="js/show.js?v=28"></script><script src="js/interview.js?v=28"></script><script src="js/treats.js?v=28"></script><script src="js/coldopen.js?v=28"></script><script src="js/costumes.js?v=28"></script><script src="js/props.js?v=28"></script><script src="js/tree.js?v=28"></script><script src="js/egypt.js?v=28"></script><script src="js/busstop.js?v=28"></script><script src="js/lounge.js?v=28"></script><script src="js/player.js?v=28"></script><script src="js/fullscreen.js?v=28"></script><script src="js/app.js?v=28"></script>
+<script src="lib/three.min.js?v=29"></script>
+<script src="js/hero.js?v=29"></script><script src="js/script.js?v=29"></script><script src="js/bark.js?v=29"></script><script src="js/sound.js?v=29"></script><script src="js/looks.js?v=29"></script><script src="js/music.js?v=29"></script><script src="js/catch.js?v=29"></script>
+<script src="js/set.js?v=29"></script><script src="js/gags.js?v=29"></script><script src="js/timeline.js?v=29"></script><script src="js/show.js?v=29"></script><script src="js/interview.js?v=29"></script><script src="js/treats.js?v=29"></script><script src="js/coldopen.js?v=29"></script><script src="js/costumes.js?v=29"></script><script src="js/props.js?v=29"></script><script src="js/tree.js?v=29"></script><script src="js/egypt.js?v=29"></script><script src="js/busstop.js?v=29"></script><script src="js/lounge.js?v=29"></script><script src="js/player.js?v=29"></script><script src="js/fullscreen.js?v=29"></script><script src="js/app.js?v=29"></script>
 </body>
 </html>
