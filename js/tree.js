@@ -51,8 +51,8 @@ function treeShots(){ if(TL.tree&&TL.tree.wide===V.wide)return TL.tree; const L=
 function treeAt(t){ if(treeIdle||!TL||!TL.iv){ const u=idleAt==='prop'?(t/2.2)%6:5, i=Math.floor(u); return {k:Math.min(2,i),g0:[0,0,0,0,0.3,1][i],g1:[0,0,0,0.3,1,1][i],a:(u-i)*2.2,fresh:i<3}; } const S=treeShots().S; let i=-1; while(i+1<S.length&&S[i+1].t<=t)i++; if(i<0)return {k:0,g0:0,g1:0,a:9}; const p=S[i-1]; return {k:S[i].k,g0:p?p.g:0,g1:S[i].g,a:t-S[i].t,fresh:!p||p.k!==S[i].k}; }
 let treeIdle=false;
 // the last look: the camera pulls over to the tree while the rest of the gifts pile up (called at the end of buildTimeline). The sarcophagus (egypt.js) ends the same way.
-// TL.grow is `tree` or `sarco` when the plan has one of them
+// TL.grow is `tree`, `sarco` or `bus` when the plan has one of them
 CAM.ivtree=(u,d)=>[v3(IX-0.75-0.25*ease(u/d),1.95,8.0-0.7*ease(u/d)),v3(IX-1.2,1.42,-0.3),44];
-const growOf=ep=>{ const k=propKey(ep); return k==='tree'||k==='sarco'?k:''; };
-function growEnd(TL,ep,G){ TL.grow=TL.iv?growOf(ep):''; if(!TL.grow)return; const t=TL.dur-0.3, L=TL.shots.filter(s=>s.t<t), z=L[L.length-1]; if(z)z.end=Math.min(z.end,t); TL.dur=t+(TL.grow==='tree'?TREE_END:SARC_END); L.push({t,end:TL.dur,k:'ivtree',sd:1,s:G[G.length-1].i}); TL.shots=L; G[G.length-1].end=TL.dur; if(TL.grow==='sarco'){ sarcEnd(TL,t); return; } TL.fx.push({t:t+0.1,k:'jingle'}); for(let i=0;i<7;i++)TL.fx.push({t:t+0.35+i*0.25,k:'pop'}); }
+const growOf=ep=>{ const k=propKey(ep); return k==='tree'||k==='sarco'||k==='bus'?k:''; };
+function growEnd(TL,ep,G){ TL.grow=TL.iv?growOf(ep):''; if(!TL.grow)return; const t=TL.dur-0.3, L=TL.shots.filter(s=>s.t<t), z=L[L.length-1]; if(z)z.end=Math.min(z.end,t); TL.dur=t+{tree:TREE_END,sarco:SARC_END,bus:BUS_END}[TL.grow]; L.push({t,end:TL.dur,k:TL.grow==='bus'?'ivbus':'ivtree',sd:1,s:G[G.length-1].i}); TL.shots=L; G[G.length-1].end=TL.dur; if(TL.grow==='sarco'){ sarcEnd(TL,t); return; } if(TL.grow==='bus'){ busEnd(TL,t); return; } TL.fx.push({t:t+0.1,k:'jingle'}); for(let i=0;i<7;i++)TL.fx.push({t:t+0.35+i*0.25,k:'pop'}); }
 SFX.jingle=t=>{ for(let i=0;i<14;i++){ const u=t+i*0.17; for(const f of [2637,3520,4186])osc('sine',f*(1+(i%2)*0.012),0,u,0.16,i%2?0.022:0.04,sfxG); nz(8000,7000,3,u,0.05,0.07,sfxG,'highpass'); } [72,76,79,84,88].forEach((n,i)=>osc('triangle',mf(n),0,t+0.3+i*0.14,0.7,0.09,sfxG)); };

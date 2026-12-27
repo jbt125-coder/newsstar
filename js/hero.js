@@ -12,19 +12,19 @@ const LOOK0={skin:'#e0b08a',eyes:'#2a4a8a',hair:'short',hairC:'#3b2a1a',top:'tee
   helm:'none',chest:'none',legs:'none',boots:'none',cape:'none',capeC:'#c0282e',sym:'star',symC:'#ffd84a',hat:'none',hatC:'#d8202a',hatSym:'skull',hatSymC:'#f4f2ee',hatBand:'#c8202a',glasses:'none',back:'none',backC:'#6b4a2a',beard:'none',belt:'none',neck:'none',neckC:'#c8202a',pips:'0'};
 const ARMOR_OPTS=[['none','None'],['leather','Leather'],['iron','Iron'],['gold','Gold'],['diamond','Diamond']];
 const LOOK_OPTS={
-  hair:[['short','Short'],['long','Long'],['ponytail','Ponytail'],['bun','Bun'],['braids','Braids'],['spiky','Spiky'],['curly','Big curly'],['mohawk','Mohawk'],['buzz','Buzz cut'],['bald','Bald'],['egypt','🏺 Egyptian, with gold beads']],
-  top:[['tee','T-shirt'],['long','Long sleeves'],['tank','Tank top'],['hoodie','Hoodie'],['stripes','Stripes'],['jacket','Jacket'],['flannel','Flannel shirt'],['aloha','🌺 Hawaiian shirt'],['vest','🤠 Shirt & vest'],['duster','🤠 Long duster coat'],['vikingsix','🛡️ Viking 6-pack (shirt off)'],['sjuni','🚀 Starship uniform'],['santa','🎅 Santa coat']],
+  hair:[['short','Short'],['long','Long'],['ponytail','Ponytail'],['bun','Bun'],['braids','Braids'],['spiky','Spiky'],['curly','Big curly'],['mohawk','Mohawk'],['buzz','Buzz cut'],['bald','Bald'],['egypt','🏺 Egyptian, with gold beads'],['updo','👒 1950s, pinned up']],
+  top:[['tee','T-shirt'],['long','Long sleeves'],['tank','Tank top'],['hoodie','Hoodie'],['stripes','Stripes'],['jacket','Jacket'],['flannel','Flannel shirt'],['aloha','🌺 Hawaiian shirt'],['vest','🤠 Shirt & vest'],['duster','🤠 Long duster coat'],['vikingsix','🛡️ Viking 6-pack (shirt off)'],['sjuni','🚀 Starship uniform'],['santa','🎅 Santa coat'],['coat50','👒 1950s coat']],
   bottom:[['pants','Pants'],['jeans','Jeans'],['shorts','Shorts'],['skirt','Skirt'],['dress','Dress'],['gown','🏺 Egyptian gown'],['wraps','🧶 Wool trousers + leg wraps'],['lkilt','Leather kilt'],['lshorts','Leather shorts']],
   shoes:[['shoes','Shoes'],['sneakers','Sneakers'],['boots','Boots'],['cowboy','Cowboy boots'],['spurs','Boots with spurs'],['bare','Barefoot'],['sandals','🏺 Gold sandals']],
   helm:ARMOR_OPTS, chest:ARMOR_OPTS, legs:ARMOR_OPTS, boots:ARMOR_OPTS,
   cape:[['none','No cape'],['plain','Plain cape'],['symbol','Cape with a symbol']],
   sym:[['star','⭐ Star'],['heart','❤️ Heart'],['bolt','⚡ Lightning'],['diamond','💎 Diamond'],['moon','🌙 Moon'],['skull','💀 Skull'],['crown','👑 Crown'],['b','🅱️ Letter B']],
   hatSym:[['skull','☠️ Skull & crossbones'],['anchor','⚓ Anchor'],['star','⭐ Star'],['heart','❤️ Heart'],['crown','👑 Crown'],['bolt','⚡ Lightning'],['none','No symbol']],
-  hat:[['none','None'],['cap','Cap'],['pirate','Pirate hat'],['beanie','Beanie'],['tophat','Top hat'],['crown','Crown'],['wizard','Wizard hat'],['cowboy','Cowboy hat'],['headband','Headband'],['santa','🎅 Santa hat'],['cobra','🏺 Golden cobra crown'],['nemes','🏺 Pharaoh headdress']],
-  glasses:[['none','None'],['round','Round'],['shades','Sunglasses'],['goggles','Goggles'],['party','Party glasses'],['kohl','🏺 Egyptian eye makeup']],
+  hat:[['none','None'],['cap','Cap'],['pirate','Pirate hat'],['beanie','Beanie'],['tophat','Top hat'],['crown','Crown'],['wizard','Wizard hat'],['cowboy','Cowboy hat'],['headband','Headband'],['santa','🎅 Santa hat'],['cobra','🏺 Golden cobra crown'],['nemes','🏺 Pharaoh headdress'],['pillbox','👒 1950s little hat']],
+  glasses:[['none','None'],['round','Round'],['shades','Sunglasses'],['goggles','Goggles'],['party','Party glasses'],['kohl','🏺 Egyptian eye makeup'],['wire','👓 Thin wire glasses']],
   back:[['none','None'],['backpack','Backpack'],['wings','Angel wings'],['dragon','Dragon wings'],['jetpack','Jetpack'],['quiver','Arrow quiver']],
   beard:[['none','None'],['mustache','Mustache'],['stubble','Stubble'],['short','Short beard'],['full','Full beard'],['long','Long beard']],
-  belt:[['none','None'],['belt','Belt'],['buckle','Big belt buckle'],['wide','Wide leather belt']], neck:[['none','None'],['bandana','Bandana'],['collar','🏺 Jeweled gold collar']],
+  belt:[['none','None'],['belt','Belt'],['buckle','Big belt buckle'],['wide','Wide leather belt']], neck:[['none','None'],['bandana','Bandana'],['collar','🏺 Jeweled gold collar'],['pearls','👒 Pearl necklace']],
   pips:[['0','No rank pips'],['1','Ensign'],['2','Lieutenant'],['3','Commander'],['4','Captain']]};
 const ARMOR={leather:['#8a5a32','#5e3a1e',0],iron:['#c8ccd2','#8a9098',0],gold:['#f2c230','#b8861a','#3a2800'],diamond:['#6fe6ea','#2aa8b8','#06363a']}; // colour, trim, glow
 function cleanLook(o){ const L=Object.assign({},LOOK0); if(!o||typeof o!=='object')return L;
@@ -125,11 +125,12 @@ function dressRig0(R,L){
   if(hs('spiky'))for(const [x,z,h] of [[-0.12,-0.12,0.18],[0.1,-0.1,0.22],[0,0.06,0.26],[-0.13,0.13,0.2],[0.13,0.12,0.18]]){ const c=new THREE.Mesh(new THREE.ConeGeometry(0.08,h,4),hc); c.position.set(x,0.46+h/2,z); c.rotation.y=Math.PI/4; Hd.userData.d.add(c); }
   if(hs('curly')){ put(Hd,0.54,0.14,0.54,hc,0,0.49,0.02); put(Hd,0.54,0.46,0.1,hc,0,0.22,0.25); for(const sx of [-1,1])put(Hd,0.07,0.3,0.44,hc,sx*0.26,0.33,0.04); }
   if(hs('egypt')){ const g=cm('#ffc92e','#3a2800'); put(Hd,0.54,0.6,0.1,hc,0,0.17,0.24); put(Hd,0.5,0.05,0.48,hc,0,0.475,0.01); for(const sx of [-1,1]){ put(Hd,0.08,0.6,0.36,hc,sx*0.262,0.17,0.06); for(let i=0;i<3;i++)put(Hd,0.086,0.045,0.07,g,sx*0.262,-0.1,-0.07+i*0.12); put(Hd,0.09,0.02,0.37,g,sx*0.262,0.06,0.06); } for(let i=0;i<4;i++)put(Hd,0.07,0.045,0.106,g,-0.18+i*0.12,-0.1,0.24); } // a straight bob with bangs, and gold beads at the ends
+  if(hs('updo')){ const h2=cm(shadeHex(L.hairC,1.12)); put(Hd,0.5,0.06,0.49,hc,0,0.47,0.01); put(Hd,0.42,0.09,0.12,h2,0,0.485,-0.19); for(const sx of [-1,1]){ put(Hd,0.07,0.13,0.4,h2,sx*0.235,0.42,0.0); put(Hd,0.05,0.2,0.2,hc,sx*0.235,0.28,0.12); } put(Hd,0.42,0.34,0.08,hc,0,0.26,0.25); put(Hd,0.28,0.16,0.12,h2,0,0.2,0.31); } // rolled back off the face, with a low bun
   if(hs('mohawk'))put(Hd,0.1,0.16,0.44,hc,0,0.54,0.02);
-  const hatY=0.46+(hs('curly')?0.08:hs('bun')||hs('mohawk')?0.03:0);
+  const hatY=0.46+(hs('curly')?0.08:hs('updo')?0.05:hs('bun')||hs('mohawk')?0.03:0);
   const gd0=cm('#ffc92e','#3a2800');
   // top
-  const sleeve=!dress&&(L.top==='long'||L.top==='hoodie'||L.top==='jacket'||L.top==='flannel'||L.top==='sjuni'||L.top==='duster'||L.top==='santa'), tee=!dress&&(L.top==='tee'||L.top==='stripes'||L.top==='aloha');
+  const sleeve=!dress&&(L.top==='long'||L.top==='hoodie'||L.top==='jacket'||L.top==='flannel'||L.top==='sjuni'||L.top==='duster'||L.top==='santa'||L.top==='coat50'), tee=!dress&&(L.top==='tee'||L.top==='stripes'||L.top==='aloha');
   put(T,0.5,0.72,0.26,topM,0,1.08,0);
   for(const A of [R.armL,R.armR]){
     if(sleeve){ put(A,0.22,0.56,0.22,topM,0,-0.28); put(A,0.22,0.14,0.22,L.top==='santa'?cm('#1c1c22'):sk,0,-0.63); } // (Santa wears gloves)
@@ -151,6 +152,7 @@ function dressRig0(R,L){
   if(!dress&&L.top==='santa'){ const fur=cm('#f8f8f4'), blk=cm('#1c1c22'), gd=cm('#f2c230','#3a2800'); put(T,0.54,0.5,0.34,topM,0,0.96,-0.02); put(T,0.44,0.34,0.08,topM,0,0.95,-0.21); // a round belly, white fur down the front, a big belt, a short coat tail, cuffs and gloves
     put(T,0.1,0.24,0.02,fur,0,1.31,-0.137); put(T,0.1,0.34,0.02,fur,0,0.97,-0.257); put(T,0.5,0.09,0.32,fur,0,1.42,0); put(T,0.56,0.09,0.36,blk,0,0.86,-0.02); put(T,0.46,0.09,0.03,blk,0,0.86,-0.25); put(T,0.17,0.15,0.03,gd,0,0.86,-0.27); put(T,0.09,0.07,0.02,blk,0,0.86,-0.282); put(T,0.57,0.08,0.37,fur,0,0.7,-0.02);
     for(const A of [R.armL,R.armR])put(A,0.24,0.08,0.24,fur,0,-0.51); }
+  if(!dress&&L.top==='coat50'){ const gd=cm('#f2c230','#3a2800'), bt=cm(shadeHex(L.topC,0.5)); put(T,0.52,0.3,0.3,topM,0,0.66,0); put(T,0.12,0.09,0.02,cm('#f4f0e6'),0,1.39,-0.134); for(const sx of [-1,1]){ const c=put(T,0.12,0.24,0.03,topD,sx*0.1,1.3,-0.14); c.rotation.z=sx*0.42; put(T,0.14,0.04,0.02,topD,sx*0.15,0.86,-0.138); } put(T,0.47,0.06,0.29,topD,0,1.42,0.005); for(const y of [1.12,0.98,0.84])put(T,0.05,0.05,0.025,bt,0,y,-0.14); put(T,0.05,0.05,0.02,gd,0.17,1.2,-0.142); for(const A of [R.armL,R.armR])put(A,0.235,0.09,0.235,topD,0,-0.52); } // a neat wool coat: a wide collar, big buttons, pockets, cuffs and a brooch
   if(!dress&&L.top==='jacket'){ put(T,0.16,0.68,0.02,cm('#f4f0e6'),0,1.08,-0.131); for(const sx of [-1,1])put(T,0.08,0.1,0.03,topD,sx*0.1,1.4,-0.135); }
   // legs and shoes
   const bm2=L.bottom==='jeans'?denimTex(L.bottomC):cm(L.bottomC), bare=L.bottom==='skirt'||dress;
@@ -172,6 +174,7 @@ function dressRig0(R,L){
   else if(L.belt!=='none'){ put(T,0.52,0.08,0.28,cm('#3a2414'),0,0.76,0); if(L.belt==='buckle'){ put(T,0.18,0.14,0.03,cm('#f2c230','#3a2800'),0,0.76,-0.15); put(T,0.1,0.06,0.02,cm('#c0c8d0'),0,0.76,-0.165); } else put(T,0.07,0.07,0.02,cm('#c0c8d0'),0,0.76,-0.145); }
   if(L.neck==='bandana'){ const nk=cm(L.neckC); put(T,0.46,0.08,0.3,nk,0,1.41,0); put(T,0.24,0.1,0.03,nk,0,1.32,-0.145); put(T,0.12,0.08,0.03,nk,0,1.24,-0.145); }
   if(L.neck==='collar'){ [['#ffc92e',0.5,1.415,0.3],['#d8302a',0.44,1.365,0.284],['#1fb8b0',0.47,1.325,0.29],['#2458c8',0.44,1.285,0.284],['#ffc92e',0.4,1.245,0.292]].forEach(([k,w,y,d])=>put(T,w,0.045,d,cm(k,k==='#ffc92e'?'#3a2800':''),0,y,0)); for(let i=0;i<5;i++)put(T,0.035,0.05,0.02,cm(['#d8302a','#1fb8b0'][i%2]),(i-2)*0.08,1.2,-0.138); } // wide rows of gold, carnelian, turquoise and lapis
+  if(L.neck==='pearls'){ const pl=cm('#fbf6ea','#2a2620'); for(let i=0;i<7;i++){ const q=(i-3)/3; put(T,0.036,0.036,0.03,pl,q*0.13,1.335+q*q*0.07,-0.165); } }
   if(L.beard==='mustache'){ const bd=cm(L.hairC), D=-0.238; put(Hd,0.26,0.07,0.03,bd,0,0.14,D); for(const sx of [-1,1])put(Hd,0.06,0.1,0.03,bd,sx*0.12,0.1,D); }
   else if(L.beard!=='none'){ const bd=cm(L.hairC), D=-0.238; for(const sx of [-1,1])put(Hd,0.02,0.18,0.12,bd,sx*0.235,0.13,-0.15); // sideburns, then the rest of the beard
     if(L.beard==='stubble')put(Hd,0.46,0.07,0.02,cm(shadeHex(L.hairC,1.15)),0,0.03,D);
@@ -205,12 +208,14 @@ function dressRig0(R,L){
   else if(L.hat==='cobra'){ const tq=cm('#1fb8b0'); put(Hd,0.57,0.075,0.57,gold,0,hatY-0.02,0.01); for(let i=0;i<5;i++)put(Hd,0.04,0.04,0.02,i%2?tq:hk,(i-2)*0.115,hatY-0.02,-0.282); for(const sx of [-1,1]){ put(Hd,0.03,0.12,0.4,gold,sx*0.292,hatY-0.1,0.04); put(Hd,0.032,0.1,0.26,tq,sx*0.293,hatY-0.17,0.07); put(Hd,0.034,0.09,0.14,gold,sx*0.293,hatY-0.25,0.1); put(Hd,0.03,0.16,0.03,gold,sx*0.31,hatY-0.2,-0.17); put(Hd,0.036,0.045,0.036,hk,sx*0.31,hatY-0.29,-0.17); } // gold wings down the sides, and hanging beads
     put(Hd,0.42,0.09,0.42,gold,0,hatY+0.05,0.02); put(Hd,0.07,0.16,0.05,gold,0,hatY+0.09,-0.3); put(Hd,0.15,0.13,0.035,gold,0,hatY+0.19,-0.3); put(Hd,0.07,0.09,0.02,hk,0,hatY+0.18,-0.322); put(Hd,0.075,0.07,0.12,gold,0,hatY+0.275,-0.325); for(const sx of [-1,1])put(Hd,0.02,0.02,0.02,cm('#ff3a3a','#a01010'),sx*0.03,hatY+0.285,-0.382); } // the cobra rears up in front
   else if(L.hat==='nemes'){ const bl=hk; put(Hd,0.52,0.1,0.52,gold,0,hatY+0.02,0.01); put(Hd,0.46,0.07,0.44,bl,0,hatY+0.09,0.03); for(const sx of [-1,1])for(let i=0;i<7;i++){ const w=0.07+i*0.022; put(Hd,w,0.085,0.3,i%2?bl:gold,sx*(0.23+w/2),hatY-0.06-i*0.085,0.1); } for(let i=0;i<8;i++)put(Hd,0.5,0.085,0.08,i%2?bl:gold,0,hatY-0.06-i*0.085,0.27); for(const sx of [-1,1])for(let i=0;i<3;i++)put(Hd,0.13,0.07,0.05,i%2?gold:bl,sx*0.22,-0.05-i*0.07,-0.17); put(Hd,0.06,0.14,0.05,gold,0,hatY+0.09,-0.27); put(Hd,0.11,0.08,0.05,cm('#1fb8b0'),0,hatY+0.18,-0.285); }
+  else if(L.hat==='pillbox'){ put(Hd,0.34,0.1,0.32,hk,0,hatY+0.085,0.0); put(Hd,0.355,0.03,0.335,hkD,0,hatY+0.05,0.0); put(Hd,0.12,0.07,0.03,hkL,0.09,hatY+0.09,-0.172); put(Hd,0.035,0.05,0.036,hkD,0.09,hatY+0.09,-0.174); }
   else if(L.hat==='headband'){ put(Hd,0.48,0.06,0.48,hk,0,0.37,0); put(Hd,0.06,0.16,0.04,hk,0.06,0.3,0.26); }
   // glasses sit just in front of the eyes
   const gz=-0.238, ey=0.2, blk=cm('#18181c');
   if(L.glasses==='round')for(const sx of [-1,1]){ const cx=sx*0.115; put(Hd,0.15,0.02,0.02,blk,cx,ey+0.06,gz); put(Hd,0.15,0.02,0.02,blk,cx,ey-0.06,gz); put(Hd,0.02,0.12,0.02,blk,cx-0.065,ey,gz); put(Hd,0.02,0.12,0.02,blk,cx+0.065,ey,gz); if(sx>0)put(Hd,0.1,0.02,0.02,blk,0,ey+0.03,gz); }
   else if(L.glasses==='shades'){ for(const sx of [-1,1])put(Hd,0.16,0.09,0.02,blk,sx*0.115,ey,gz); put(Hd,0.46,0.025,0.02,blk,0,ey+0.04,gz); }
   else if(L.glasses==='goggles'){ put(Hd,0.48,0.07,0.48,cm('#5e3a1e'),0,ey,0); for(const sx of [-1,1]){ put(Hd,0.15,0.14,0.05,cm('#9aa0a8'),sx*0.115,ey,gz-0.01); put(Hd,0.11,0.1,0.02,cm('#7fe3ff','#0a3a4a'),sx*0.115,ey,gz-0.035); } }
+  else if(L.glasses==='wire'){ const wr=cm('#8a7a5a'); for(const sx of [-1,1]){ const cx=sx*0.115; put(Hd,0.15,0.012,0.014,wr,cx,ey+0.058,gz); put(Hd,0.15,0.012,0.014,wr,cx,ey-0.058,gz); put(Hd,0.012,0.116,0.014,wr,cx-0.069,ey,gz); put(Hd,0.012,0.116,0.014,wr,cx+0.069,ey,gz); } put(Hd,0.092,0.012,0.014,wr,0,ey+0.02,gz); }
   else if(L.glasses==='kohl')for(const sx of [-1,1]){ put(Hd,0.15,0.022,0.012,cm('#1fb8b0'),sx*0.118,ey+0.062,gz); put(Hd,0.17,0.024,0.014,blk,sx*0.125,ey+0.039,gz); put(Hd,0.13,0.016,0.012,blk,sx*0.115,ey-0.037,gz); const w=put(Hd,0.055,0.02,0.012,blk,sx*0.21,ey+0.012,gz); w.rotation.z=sx*0.35; }
   else if(L.glasses==='party'){ for(const sx of [-1,1]){ const s=put(Hd,0.13,0.13,0.02,cm('#ff4fb0','#3a0020'),sx*0.115,ey,gz); s.rotation.z=Math.PI/4; } put(Hd,0.06,0.02,0.02,gold,0,ey,gz); }
   // on the back
@@ -232,13 +237,14 @@ const rigMats={}; function rigBake(R){ for(const k of ['legL','legR','armL','arm
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(c,3)); g.setIndex(ix); d.add(new THREE.Mesh(g,rigMats[e]||(rigMats[e]=new THREE.MeshLambertMaterial({vertexColors:true,emissive:new THREE.Color('#'+e)})))); } } }
 function animRig(R,dt,spd){ R.t+=dt; if(R.cape){ const want=0.06+Math.min(1.0,spd*0.16)+Math.sin(R.t*(3+spd))*0.04*(1+spd*0.3); R.cape.rotation.x+=(-want-R.cape.rotation.x)*Math.min(1,dt*6); }
   for(const w of R.wings)w.rotation.y=w.userData.sx*(0.35+Math.sin(R.t*(spd>3?7:2))*(spd>3?0.35:0.12)); }
-const FACE_C=new Map(); // expressions: 'shock','grin','angry','scared','happy','determined'
+const FACE_C=new Map(); // expressions: 'shock','grin','angry','scared','happy','smile','determined'
 function faceExpr(k,L){ const c=document.createElement('canvas'); c.width=c.height=8; const x=c.getContext('2d'), S=L.skin, dk='#2a1210', px=(a,b,w,h,col)=>{ x.fillStyle=col; x.fillRect(a,b,w||1,h||1); };
   px(1,3,6,5,S); const eye=(a,b,wide)=>{ if(wide){ px(a,b,2,2,'#fff'); px(a===1?2:5,b+1,1,1,L.eyes); } else { px(a,b,2,1,'#fff'); px(a===1?2:5,b,1,1,L.eyes); } };
   if(k==='shock'){ eye(1,3,1); eye(5,3,1); px(3,5,2,2,dk); }
   else if(k==='grin'){ eye(1,4); eye(5,4); px(2,6,4,1,dk); px(1,5,1,1,dk); px(6,5,1,1,dk); px(3,6,2,1,'#fff'); }
   else if(k==='angry'){ eye(1,4); eye(5,4); px(1,3,1,1,dk); px(2,3,1,1,shadeHex(L.hairC||'#3b2a1a',0.7)); px(6,3,1,1,dk); px(5,3,1,1,shadeHex(L.hairC||'#3b2a1a',0.7)); px(2,6,4,1,dk); px(1,7,1,1,dk); px(6,7,1,1,dk); }
   else if(k==='scared'){ eye(1,3,1); eye(5,3,1); px(2,6,1,1,dk); px(3,7,1,1,dk); px(4,6,1,1,dk); px(5,7,1,1,dk); }
+  else if(k==='smile'){ px(1,4,2,1,'#fff'); px(5,4,2,1,'#fff'); px(2,4,1,1,L.eyes); px(5,4,1,1,L.eyes); px(3,6,2,1,'#8a3a34'); px(2,5,1,1,shadeHex(L.skin,0.66)); px(5,5,1,1,shadeHex(L.skin,0.66)); }
   else if(k==='happy'){ px(1,4,2,1,dk); px(5,4,2,1,dk); px(2,6,4,1,dk); px(1,5,1,1,dk); px(6,5,1,1,dk); }
   else if(k==='determined'){ px(1,3,2,1,dk); px(5,3,2,1,dk); eye(1,4); eye(5,4); px(3,6,2,1,shadeHex(S,0.55)); }
   const t=new THREE.CanvasTexture(c); t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; return t; }

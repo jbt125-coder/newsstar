@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=26/?v=27/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=27/?v=28/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -88,3 +88,9 @@ The Christmas tree prop (`js/tree.js`) grows during the interview: scrawny until
 - An iPhone may still say it's speaking just after a line, may end a line without telling, and may start one late. So `phoneTick` never cancels a voice that's finishing, goes on by itself when the voice has gone quiet, and only pauses the show if the voice has never worked in it. The words use `voiceT` (where the voice is); the picture (`Show.t`) follows gently and never stands still.
 - `vstat()` writes a "Last play" line under the voice choices (slow pictures, voice restarts), so the user can tell what happened on a phone we can't test.
 - `rigBake` (hero.js) merges each joint of a rig into one mesh for each glow color. Parts that move or hide by themselves must be left out of it (like `R.mouth`) or added after `dressRig`.
+
+## Rosa Parks and the bus stop (`js/busstop.js`)
+
+- Look pieces (hero.js, marked 👒): hair `updo`, hat `pillbox`, top `coat50`, neck `pearls`, and glasses `wire`. The expression `smile` has open eyes; `happy` (shut eyes, dark curve) can look like a mustache, so guests use `smile`. She's a real person: keep her dignified, and keep the jokes on the host and the crowd.
+- The prop `bus` fills up on cuts (`busShots`, `busAt`; the crowd is drawn from `BUS_WHO` with the look's seed, and the one with the sandwich always comes first). `growEnd` gives it the last shot `ivbus` (`BUS_END` seconds, `TL.bus` is its start): the bus comes, everybody walks along `busWalk` and gets on, then the guest (`busFolk`) takes the front seat, and it drives off. Any guest can be used. The door is on the camera's side so you can see them board.
+- Seated on the bus, legs are hidden (they'd poke through its side); `R0` brings the guest's back.
