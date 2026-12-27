@@ -246,6 +246,8 @@ function faceExpr(k,L){ const c=document.createElement('canvas'); c.width=c.heig
   else if(k==='scared'){ eye(1,3,1); eye(5,3,1); px(2,6,1,1,dk); px(3,7,1,1,dk); px(4,6,1,1,dk); px(5,7,1,1,dk); }
   else if(k==='smile'){ px(1,4,2,1,'#fff'); px(5,4,2,1,'#fff'); px(2,4,1,1,L.eyes); px(5,4,1,1,L.eyes); px(3,6,2,1,'#8a3a34'); px(2,5,1,1,shadeHex(L.skin,0.66)); px(5,5,1,1,shadeHex(L.skin,0.66)); }
   else if(k==='happy'){ px(1,4,2,1,dk); px(5,4,2,1,dk); px(2,6,4,1,dk); px(1,5,1,1,dk); px(6,5,1,1,dk); }
+  else if(k==='roll'){ px(1,3,2,2,'#fff'); px(5,3,2,2,'#fff'); px(2,3,1,1,L.eyes); px(6,3,1,1,L.eyes); px(3,6,3,1,dk); }
+  else if(k==='sad'){ eye(1,4); eye(5,4); px(2,3,1,1,dk); px(5,3,1,1,dk); px(3,6,2,1,dk); px(2,7,1,1,dk); px(5,7,1,1,dk); px(1,5,1,2,'#6ac8ff'); }
   else if(k==='determined'){ px(1,3,2,1,dk); px(5,3,2,1,dk); eye(1,4); eye(5,4); px(3,6,2,1,shadeHex(S,0.55)); }
   const t=new THREE.CanvasTexture(c); t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; return t; }
 function setFace(R,k){ if(!R||!R.faceP||R.faceK===(k||''))return; R.faceK=k||''; if(!k){ R.faceP.visible=false; return; }

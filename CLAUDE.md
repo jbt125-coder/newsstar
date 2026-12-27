@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=27/?v=28/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=28/?v=29/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -94,3 +94,14 @@ The Christmas tree prop (`js/tree.js`) grows during the interview: scrawny until
 - Look pieces (hero.js, marked 👒): hair `updo`, hat `pillbox`, top `coat50`, neck `pearls`, and glasses `wire`. The expression `smile` has open eyes; `happy` (shut eyes, dark curve) can look like a mustache, so guests use `smile`. She's a real person: keep her dignified, and keep the jokes on the host and the crowd.
 - The prop `bus` fills up on cuts (`busShots`, `busAt`; the crowd is drawn from `BUS_WHO` with the look's seed, and the one with the sandwich always comes first). `growEnd` gives it the last shot `ivbus` (`BUS_END` seconds, `TL.bus` is its start): the bus comes, everybody walks along `busWalk` and gets on, then the guest (`busFolk`) takes the front seat, and it drives off. Any guest can be used. The door is on the camera's side so you can see them board.
 - Seated on the bus, legs are hidden (they'd poke through its side); `R0` brings the guest's back.
+
+## The couch with two guests (`js/lounge.js`)
+
+A fourth kind of video, `ep.mode==='lounge'` (test with `lgOn(ep)`), with two segments in `ep.lg.kind`: `reddit` and `couple` (couples therapy). Host on the left, a side table, a big couch with both guests and Lucy between them. Its data is `ep.lg` (defaults `LG0`: script, names, looks, and each person's voice, tone and speed); news and interview code doesn't use any of it.
+
+- Script: `parseLounge(src,lg)` gives parts of type `lg` with `who` `host`, `guest` or `guest2`, the story number `st`, reactions `acts` and breaks `br`. Labels are `Host:`, `Guest 1:`, `Guest 2:` or names; titles are `Story: ...` / `Couple: ...`, an AITA/TIFU line, or a short line of its own before a label. Round brackets are kept as words ("my sister (25F)") unless they're a plain direction like "(laughs)". Never cut words from the script. A script with a `Guest 2:` pasted into the news or interview box goes to the couch by itself (`takeLounge`).
+- Tags (`LG_ACTS`): `[Lucy Snack Time]` (also `[Lucy Snack Time: bacon]`), `[Verdict: Wrong, Not wrong]`, `[Laugh]`, `[Gasp]` and so on. In a line it's that speaker; on its own line, both guests; "Guest 2 laughs" and "both" work too. Unknown ones are dropped and shown in the hint.
+- Timing: `lgGaps` opens the silence for snack time and the signs (`TL.lgQ`, found with `lgBreak(t)`), `lgPlan` fills `TL.lg` (stories, automatic reactions, petting, cameras), `lgShots` / `lgTidy` pick the shots (no holes, no slivers).
+- Each person's own speed is `spFor(ep,who)` and tone `pitchFor(ep,who)`; use them, not `TL.sp`, for anything about how long a line takes.
+- The guests' inner arm (next to Lucy) only rests, pets (`lgPet`) or feeds (`lgFeed`); gestures and signs use the outer one, so nothing ever covers Lucy's face. Check every frame after changing a pose.
+- The TV card (`lgCard`) is our own design. No real site's logo, colors or mascot, and made-up usernames only (`LG_NAMES`). Only the votes or the love meter are redrawn during the show (`lgMeter`, a small canvas).

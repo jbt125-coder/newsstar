@@ -109,7 +109,7 @@ function buildSet0(ep){ if(SET){ scene.remove(SET.root); SET.drops.forEach(g=>g.
   S.who=buildAnchor(ep); root.add(S.who.g); S.who.g.position.set(0,0.02,-0.08);
   S.wide=buildWide(S,ep,P,st); root.add(S.wide);
   S.gags={}; // made when they're needed (gagModel)
-  if(ep.mode&&ep.mode!=='news')buildCouch(S,ep,P,st);
+  if(lgOn(ep))buildLounge(S,ep,P,st); else if(ep.mode&&ep.mode!=='news')buildCouch(S,ep,P,st);
   if(ep.lucy){ if(ep.lucyUp){ S.play=mkPlay(P); root.add(S.play); } S.bed=mkBed(P); S.bed.position.set(1.12,0,-1.0); root.add(S.bed); S.tex.push(S.bed.userData.t); S.lucy=mkLucy(); S.lucy.scale.setScalar(0.8); root.add(S.lucy); }
   { const n=130, m=new THREE.InstancedMesh(new THREE.BoxGeometry(0.07,0.07,0.012),new THREE.MeshBasicMaterial(),n), c=[P.a,P.b,P.d,'#ffffff','#ff4fb0']; S.cf=[]; for(let i=0;i<n;i++){ m.setColorAt(i,new THREE.Color(c[i%5])); S.cf.push([(r()-0.5)*4,r()*2.4,(r()-0.3)*2.6,0.9+r()*0.8,r()*6,r()*6]); } m.frustumCulled=false; m.visible=false; root.add(m); S.conf=m; }
   return S; }
