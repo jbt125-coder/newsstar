@@ -106,7 +106,8 @@ function pirateHat(Hd,L,y){ const d=Hd.userData.d, hk=cm(L.hatC), hkD=cm(shadeHe
   for(const sx of [-1,1]){ add(0.04,0.2,0.42,hk,sx*0.36,y+0.13,0.06,0,-sx*0.38,sx*0.1); } add(0.5,0.18,0.05,hk,0,y+0.11,0.3,-0.12); // the sides sweep back and in, to a lower back
   add(0.62,0.08,0.03,band,0,y+0.05,-0.325,0.12); add(0.5,0.07,0.04,band,0,y+0.03,0.25); for(const sx of [-1,1])add(0.04,0.07,0.5,band,sx*0.245,y+0.03,0); // the band, round the front...
   add(0.1,0.1,0.1,band,0.3,y+0.04,-0.31); add(0.06,0.26,0.05,band,0.3,y-0.1,-0.33,0.1,0,0.1); add(0.06,0.21,0.05,band,0.36,y-0.08,-0.31,-0.08,0,0.32); } // ...knotted at the side, with two tails
-function dressRig(R,L){
+function dressRig(R,L){ dressRig0(R,L); rigBake(R); }
+function dressRig0(R,L){
   for(const k of ['legL','legR','armL','armR','torso','head'])undress(R[k].userData.d);
   R.cape=null; R.wings=[]; R.jet=null;
   const put=(par,w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x||0,y||0,z||0); par.userData&&par.userData.d?par.userData.d.add(b):par.add(b); return b; };
@@ -225,6 +226,10 @@ function dressRig(R,L){
   else if(L.back==='quiver'){ const q=put(T,0.15,0.52,0.15,bk,0.08,1.15,0.2); q.rotation.z=0.45; for(const dx of [-0.03,0.04]){ const f=put(T,0.04,0.12,0.04,cm('#f4f4f0'),0.2+dx,1.46,0.2); f.rotation.z=0.45; } }
   return R; }
 // a little life for capes and wings; spd is how fast the character is moving
+// Everything on a joint that never moves by itself becomes one mesh (one more for each glow color), so a jeweled outfit costs a phone no more than a T-shirt
+const rigMats={}; function rigBake(R){ for(const k of ['legL','legR','armL','armR','torso','head']){ const d=R[k].userData.d, by=new Map(); for(const o of d.children){ const m=o.material; if(!o.isMesh||o===R.mouth||o===R.faceP||Array.isArray(m)||!m.isMeshLambertMaterial||m.map||m.transparent||m.side!==THREE.FrontSide||o.children.length||!o.geometry.index)continue; const e=m.emissive.getHexString(); if(!by.has(e))by.set(e,[]); by.get(e).push(o); }
+  for(const [e,L] of by){ if(L.length<2)continue; const p=[],n=[],c=[],ix=[]; for(const o of L){ o.updateMatrix(); const g=o.geometry.applyMatrix4(o.matrix), P=g.attributes.position, N=g.attributes.normal, K=o.material.color, at=p.length/3; for(let i=0;i<P.count;i++){ p.push(P.getX(i),P.getY(i),P.getZ(i)); n.push(N.getX(i),N.getY(i),N.getZ(i)); c.push(K.r,K.g,K.b); } for(let i=0;i<g.index.count;i++)ix.push(at+g.index.getX(i)); g.dispose(); d.remove(o); }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(c,3)); g.setIndex(ix); d.add(new THREE.Mesh(g,rigMats[e]||(rigMats[e]=new THREE.MeshLambertMaterial({vertexColors:true,emissive:new THREE.Color('#'+e)})))); } } }
 function animRig(R,dt,spd){ R.t+=dt; if(R.cape){ const want=0.06+Math.min(1.0,spd*0.16)+Math.sin(R.t*(3+spd))*0.04*(1+spd*0.3); R.cape.rotation.x+=(-want-R.cape.rotation.x)*Math.min(1,dt*6); }
   for(const w of R.wings)w.rotation.y=w.userData.sx*(0.35+Math.sin(R.t*(spd>3?7:2))*(spd>3?0.35:0.12)); }
 const FACE_C=new Map(); // expressions: 'shock','grin','angry','scared','happy','determined'
