@@ -35,7 +35,7 @@ A web app, made for iPhone Safari in portrait, that turns a pasted script plus p
 - Apart from songs the user adds, all music and effects are made in code, except Lucy's bark. No real logos or copied characters on the set.
 - Not built yet: video clips, photos in the interview, two anchors, an in-app AI voice, a list of past episodes.
 
-- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=29/?v=30/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
+- Every time a file in `js` or `css` changes, raise the number in all the `?v=` links in `index.html` (`sed -i "s/?v=30/?v=31/g" index.html`). Otherwise Safari can run a new page with old scripts, and new buttons do nothing.
 
 ## Testing
 Serve the folder and drive it with Playwright (`--use-gl=swiftshader`, `--use-fake-device-for-media-stream`). `stage3D` / `drawShow(t,dt)` can draw any moment for a contact sheet. Chromium here can't make H.264, so real iPhone recordings have to be checked on the phone.
@@ -105,4 +105,4 @@ A fourth kind of video, `ep.mode==='lounge'` (test with `lgOn(ep)`), with two se
 - Each person's own speed is `spFor(ep,who)` and tone `pitchFor(ep,who)`; use them, not `TL.sp`, for anything about how long a line takes.
 - The guests' inner arm (next to Lucy) only rests, pets (`lgPet`) or feeds (`lgFeed`); gestures and signs use the outer one, so nothing ever covers Lucy's face. Check every frame after changing a pose.
 - The TV card (`lgCard`) is our own design. No real site's logo, colors or mascot, and made-up usernames only (`LG_NAMES`). Only the votes or the love meter are redrawn during the show (`lgMeter`, a small canvas).
-- The regular guests are `CAST` (Sam, Sammy, Styles, Karina, Simon): about them, look, iPhone voices to try, tone, speed, and habits for the automatic reactions. A name in the script (`Sam: ...`) or a pick on the page (`lgPick`, which also renames the labels) brings all of it. Get a guest's look with `lgLook(ep,i)`; a look designed on the page only counts for the name it was made for (`for1`, `for2`). Their tone and speed (`castTune`) are for the iPhone voices only, never for a recording.
+- The regular guests are `CAST` (Brian, Brianna, Styles, Karina, Simon): about them, look, iPhone voices to try, tone, speed, and habits for the automatic reactions. A name in the script (`Brian: ...`) or a pick on the page (`lgPick`, which also renames the labels) brings all of it. Get a guest's look with `lgLook(ep,i)`; a look designed on the page only counts for the name it was made for (`for1`, `for2`). Their tone and speed (`castTune`) are for the iPhone voices only, never for a recording.
