@@ -177,7 +177,7 @@ function dressRig0(R,L){
   if(L.neck==='collar'){ [['#ffc92e',0.5,1.415,0.3],['#d8302a',0.44,1.365,0.284],['#1fb8b0',0.47,1.325,0.29],['#2458c8',0.44,1.285,0.284],['#ffc92e',0.4,1.245,0.292]].forEach(([k,w,y,d])=>put(T,w,0.045,d,cm(k,k==='#ffc92e'?'#3a2800':''),0,y,0)); for(let i=0;i<5;i++)put(T,0.035,0.05,0.02,cm(['#d8302a','#1fb8b0'][i%2]),(i-2)*0.08,1.2,-0.138); } // wide rows of gold, carnelian, turquoise and lapis
   if(L.neck==='pearls'){ const pl=cm('#fbf6ea','#2a2620'); for(let i=0;i<7;i++){ const q=(i-3)/3; put(T,0.036,0.036,0.03,pl,q*0.13,1.335+q*q*0.07,-0.165); } }
   if(L.beard==='mustache'){ const bd=cm(L.hairC), D=-0.238; put(Hd,0.26,0.07,0.03,bd,0,0.14,D); for(const sx of [-1,1])put(Hd,0.06,0.1,0.03,bd,sx*0.12,0.1,D); }
-  else if(L.beard!=='none'){ const bd=cm(L.hair==='shoulder'?shadeHex(L.hairC,0.66):L.hairC), D=-0.238; for(const sx of [-1,1])put(Hd,0.02,0.18,0.12,bd,sx*0.235,0.13,-0.15); // sideburns, then the rest of the beard
+  else if(L.beard!=='none'){ const bd=cm(L.hair==='shoulder'?'#'+new THREE.Color(L.hairC).lerp(new THREE.Color('#8a4a1c'),0.6).getHexString():L.hairC), D=-0.238; for(const sx of [-1,1])put(Hd,0.02,0.18,0.12,bd,sx*0.235,0.13,-0.15); // sideburns, then the rest of the beard
     if(L.beard==='stubble')put(Hd,0.46,0.07,0.02,cm(shadeHex(L.hairC,1.15)),0,0.03,D);
     else { put(Hd,0.12,0.04,0.02,bd,0,0.19,D); put(Hd,0.47,0.09,0.03,bd,0,0.03,D); for(const sx of [-1,1])put(Hd,0.08,0.12,0.03,bd,sx*0.19,0.1,D);
       if(L.beard!=='short'){ put(Hd,0.4,0.12,0.06,bd,0,-0.04,D-0.01); } if(L.beard==='long')put(Hd,0.28,0.26,0.06,bd,0,-0.2,D-0.01); } }
